@@ -1,7 +1,8 @@
-# CartoWorld: Cartographically Grounded Urban World Models
+# Fake Worlds of World Models
+### Cartographic Dual-Memory Grounding for Real-World Video Simulation (`CartoWorld`)
 
 > **Zero-Hallucination, Metric-Scale, GIS-Editable Real-World Video Generation from 100% Open Data**  
-> *Research Prototype — Hari Krishna Gadi (Chair of Cartography & Visual Analytics, Technical University of Munich)*
+> *Working Paper & Research Prototype — Hari Krishna Gadi (Chair of Cartography & Visual Analytics, Technical University of Munich)*
 
 [![Target Venues](https://img.shields.io/badge/Targets-ICML%202027%20%7C%20ICCV%202027-blue)](docs/COLLABORATOR_PROPOSAL.md)
 [![Backbone](https://img.shields.io/badge/Backbone-Wan2.1--VACE--1.3B%20%2B%20ZeroRICE-green)](docs/ARCHITECTURE.md)

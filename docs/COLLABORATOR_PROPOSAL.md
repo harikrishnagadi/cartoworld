@@ -1,5 +1,6 @@
-# Research & Collaboration Proposal: CartoWorld (ICML 2027 / ICCV 2027)
+# Research & Collaboration Proposal: *Fake Worlds of World Models* (`CartoWorld`)
 
+**Working Title:** *Fake Worlds of World Models: Cartographic Dual-Memory Grounding for Real-World Video Simulation*  
 **Principal Researcher:** Hari Krishna Gadi (PhD Candidate, Chair of Cartography & Visual Analytics, TUM)  
 **Target Venues:** **ICML 2027** *(ML framing: Dual-Memory Spatial RAG for World Models)* & **ICCV 2027** *(Vision/3D framing: Cartographically Grounded Urban World Models)*
 

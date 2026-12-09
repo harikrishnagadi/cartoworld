@@ -134,7 +134,15 @@ Step 25 (7m) & $0.1249$ & $15.49$ & $1.4186$ & $9.96$ & $61.2\%$ {\scriptsize (B
     \item \textbf{Rapid convergence \& clean motion:} Held-out flow-matching loss drops $68\%$ by Step 50 ($0.3624 \to 0.1163$), with $99.7\%$ temporal motion match to real 12-FPS video and zero horizontal smearing.
     \item \textbf{High urban layout accuracy:} Across held-out Boston Seaport clips, Step 50 reaches $14.51$--$18.90\,\text{dB}$ PSNR and \textbf{$75.8\%$--$91.7\%$ static layout mIoU} without ever seeing target frame $I_0$.
     \item \textbf{Graceful degradation without OSM buildings:} On tree-lined Singapore Queenstown avenues where OSM has minimal building footprints, \texttt{ZeroRICE} + visual memory still reconstructs lane geometry, black-and-white curbs, foliage, and distant towers ($14.1$--$15.2\,\text{dB}$).
+    \item \textbf{Counterfactual camera control \& GIS map editing:} On held-out Boston Seaport (Fig.~\ref{fig:counterfactual}), CartoWorld obeys $+3.5\,\text{m}$ lateral lane shifts ($\text{L1}{=}15.2$), smooth $+25^\circ$ right turns ($\text{L1}{=}25.9$), and direct \textbf{GIS building insertion} (adding a $28\,\text{m}$ OSM polygon + latent-zero mask, $\text{L1}{=}25.4$) by synthesizing a realistic red-brick Boston building in-place while preserving the surrounding real corridor.
 \end{itemize}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth,height=0.72\textheight,keepaspectratio]{../assets/boston_counterfactuals_and_mapedit.jpg}
+\caption{\textbf{Counterfactual Camera Control \& GIS Map-Editable Urban Simulation (Held-Out Boston Seaport, 12-FPS $832{\times}480$, Zero $I_0$).} \textbf{Row 1:} Original trajectory. \textbf{Row 2:} $+3.5\,\text{m}$ lateral lane shift ($\text{L1}{=}15.2$) moving cleanly into the right lane. \textbf{Row 3:} Smooth $+25^\circ$ right turn ($\text{L1}{=}25.9$). \textbf{Row 4:} \textbf{GIS Map Edit} inserting a new $28\,\text{m}$ building polygon into OSM ($\text{L1}{=}25.4$), rendered as a coherent Boston red-brick building via native latent-zero memory masking.}
+\label{fig:counterfactual}
+\end{figure*}
 
 \begin{figure*}[p]
 \centering

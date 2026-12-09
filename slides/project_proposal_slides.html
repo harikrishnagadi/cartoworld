@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Fake Worlds of World Models — Project Proposal Slides</title>
+<style>
+  @page {
+    size: 13.333in 7.5in;
+    margin: 0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", Arial, sans-serif;
+    background: #0b1020;
+    color: #0f172a;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .slide {
+    width: 13.333in;
+    height: 7.5in;
+    page-break-after: always;
+    position: relative;
+    overflow: hidden;
+    padding: 0.42in 0.65in 0.58in 0.65in;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+  }
+  .slide.dark {
+    background: linear-gradient(135deg, #0b1224 0%, #111c38 55%, #0d213d 100%);
+    color: #f8fafc;
+  }
+  .slide.accent-bg {
+    background: #f8fafc;
+  }
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.14in;
+    border-bottom: 2px solid #e2e8f0;
+    padding-bottom: 0.08in;
+  }
+  .slide.dark .topbar { border-bottom-color: rgba(148,163,184,0.25); }
+  .tag {
+    font-size: 11pt;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #0065bd; /* TUM Blue */
+  }
+  .slide.dark .tag { color: #38bdf8; }
+  .pagenum {
+    font-size: 10.5pt;
+    color: #64748b;
+    font-weight: 600;
+  }
+  .slide.dark .pagenum { color: #94a3b8; }
+  h1 {
+    font-size: 40pt;
+    line-height: 1.08;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  h2 {
+    font-size: 21.5pt;
+    line-height: 1.14;
+    font-weight: 800;
+    color: #0f172a;
+    margin-bottom: 0.14in;
+    letter-spacing: -0.015em;
+  }
+  .slide.dark h2 { color: #f8fafc; }
+  h3 {
+    font-size: 13pt;
+    font-weight: 700;
+    color: #0065bd;
+    margin-bottom: 0.06in;
+  }
+  .subtitle {
+    font-size: 18pt;
+    line-height: 1.35;
+    color: #cbd5e1;
+    margin-top: 0.18in;
+    max-width: 10.2in;
+  }
+  .pill-row {
+    display: flex;
+    gap: 0.14in;
+    margin-top: 0.32in;
+    flex-wrap: wrap;
+  }
+  .pill {
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    color: #bae6fd;
+    padding: 0.08in 0.18in;
+    border-radius: 999px;
+    font-size: 11.5pt;
+    font-weight: 600;
+  }
+  .grid2 {
+    display: flex;
+    gap: 0.3in;
+    flex: 1;
+  }
+  .grid3 {
+    display: flex;
+    gap: 0.22in;
+    flex: 1;
+  }
+  .col { flex: 1; display: flex; flex-direction: column; }
+  .col-wide { flex: 1.35; display: flex; flex-direction: column; }
+  .card {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 0.15in 0.19in;
+    box-shadow: 0 2px 6px rgba(15,23,42,0.04);
+  }
+  .card.blue {
+    background: #eff6ff;
+    border-color: #93c5fd;
+  }
+  .card.green {
+    background: #ecfdf5;
+    border-color: #6ee7b7;
+  }
+  .card.amber {
+    background: #fffbeb;
+    border-color: #fcd34d;
+  }
+  .card.darkcard {
+    background: rgba(30, 41, 59, 0.72);
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    color: #e2e8f0;
+  }
+  ul { padding-left: 0.2in; }
+  li {
+    font-size: 11.4pt;
+    line-height: 1.35;
+    margin-bottom: 0.06in;
+    color: #1e293b;
+  }
+  .slide.dark li { color: #e2e8f0; }
+  p {
+    font-size: 11.4pt;
+    line-height: 1.36;
+    color: #334155;
+  }
+  .slide.dark p { color: #cbd5e1; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11.8pt;
+    margin-top: 0.08in;
+  }
+  th {
+    background: #0f172a;
+    color: #ffffff;
+    text-align: left;
+    padding: 0.1in 0.12in;
+    font-weight: 700;
+  }
+  td {
+    padding: 0.095in 0.12in;
+    border-bottom: 1px solid #e2e8f0;
+    vertical-align: top;
+  }
+  tr:nth-child(even) td { background: #f8fafc; }
+  tr.highlight td {
+    background: #dbeafe !important;
+    font-weight: 700;
+    color: #0f172a;
+  }
+  .kpi-row {
+    display: flex;
+    gap: 0.2in;
+    margin-bottom: 0.18in;
+  }
+  .kpi {
+    flex: 1;
+    background: #0f172a;
+    color: #f8fafc;
+    border-radius: 10px;
+    padding: 0.16in 0.2in;
+    text-align: center;
+  }
+  .kpi .val {
+    font-size: 24pt;
+    font-weight: 800;
+    color: #38bdf8;
+  }
+  .kpi .lbl {
+    font-size: 10.5pt;
+    color: #cbd5e1;
+    margin-top: 0.04in;
+  }
+  .img-box {
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #0f172a;
+    text-align: center;
+  }
+  .img-box img {
+    width: 100%;
+    display: block;
+  }
+  .caption {
+    font-size: 10.2pt;
+    color: #475569;
+    margin-top: 0.06in;
+    line-height: 1.3;
+  }
+  .footer {
+    position: absolute;
+    bottom: 0.16in;
+    left: 0.65in;
+    right: 0.65in;
+    display: flex;
+    justify-content: space-between;
+    font-size: 9.5pt;
+    color: #64748b;
+  }
+  .slide.dark .footer { color: #94a3b8; }
+  .eq {
+    font-family: "Times New Roman", Georgia, serif;
+    font-style: italic;
+    background: #f1f5f9;
+    border-left: 4px solid #0065bd;
+    padding: 0.1in 0.16in;
+    margin: 0.1in 0;
+    font-size: 13.5pt;
+    color: #0f172a;
+  }
+</style>
+</head>
+<body>
+
+<!-- SLIDE 1: TITLE -->
+<section class="slide dark">
+  <div class="topbar">
+    <span class="tag">Technical University of Munich · Chair of Cartography &amp; Visual Analytics</span>
+    <span class="pagenum">Research &amp; Collaboration Proposal · Dec 2026</span>
+  </div>
+  <div style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+    <div style="font-size:13pt; font-weight:700; color:#38bdf8; letter-spacing:0.12em; text-transform:uppercase; margin-bottom:0.14in;">
+      Project CartoWorld · Targeting ICML 2027 &amp; ICCV 2027
+    </div>
+    <h1>Fake Worlds of World Models</h1>
+    <div style="font-size:24pt; font-weight:600; color:#7dd3fc; margin-top:0.1in;">
+      Cartographic Dual-Memory Grounding for Real-World Video Simulation
+    </div>
+    <p class="subtitle">
+      Eliminating road/building hallucinations and metric scale ambiguity in generative video world models using <strong>100% open data</strong> (OSM / CityGML LoD2 + wide-baseline street views) and <strong>Zero-Init SE(3) Ray-Frame Attention (ZeroRICE)</strong>.
+    </p>
+    <div class="pill-row">
+      <span class="pill">Zero LiDAR</span>
+      <span class="pill">Zero Proprietary AV HD Maps</span>
+      <span class="pill">Zero Per-Scene 3DGS Warping</span>
+      <span class="pill">GIS Map-Editable 12-FPS HD Video</span>
+    </div>
+  </div>
+  <div style="display:flex; justify-content:space-between; align-items:flex-end; border-top:1px solid rgba(148,163,184,0.25); padding-top:0.16in;">
+    <div>
+      <div style="font-size:14pt; font-weight:700; color:#f8fafc;">Hari Krishna Gadi</div>
+      <div style="font-size:11pt; color:#94a3b8;">PhD Researcher, TUM · gadiharikrishna@gmail.com</div>
+    </div>
+    <div style="text-align:right; font-size:11pt; color:#7dd3fc; font-weight:600;">
+      Private Repo: github.com/harikrishnagadi/cartoworld
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 2: THE PROBLEM -->
+<section class="slide accent-bg">
+  <div class="topbar">
+    <span class="tag">1. Motivation · The Grounding Crisis in World Models</span>
+    <span class="pagenum">02 / 09</span>
+  </div>
+  <h2>Current World Models Generate <em>Plausible</em> Worlds — Not <em>Our</em> World</h2>
+  <div class="grid2">
+    <div class="col" style="gap:0.18in;">
+      <div class="card">
+        <h3>Failure Mode A: Pure Video World Models (e.g. Atlas, Cosmos)</h3>
+        <ul>
+          <li><strong>No Metric Scale:</strong> Arbitrary monocular scale (2×–4× ambiguity) — cannot measure meters or lanes.</li>
+          <li><strong>Spatial Hallucination:</strong> Whenever covisibility drops (e.g. turning a corner or 180° turnback), they invent fake streets, fake facades, and Escher-like layouts.</li>
+          <li><strong>No Map Editability:</strong> Cannot edit a street or building in GIS and re-simulate reality.</li>
+        </ul>
+      </div>
+      <div class="card amber">
+        <h3>Failure Mode B: Explicit 3DGS / Proprietary HD Maps (e.g. Vega, AV)</h3>
+        <ul>
+          <li><strong>Per-Site Scanning Bottleneck:</strong> Requires dense capture or expensive proprietary HD mapping; fails zero-shot in unseen cities.</li>
+          <li><strong>Brittle Sparse-View Warping:</strong> Explicit 3DGS splats break under wide baselines (confirmed by Atlas Table 3: Views LPIPS 0.188 vs. 3DGS 0.293).</li>
+          <li><strong>Static Geometry:</strong> Cannot freely simulate dynamic traffic/weather or vector GIS urban edits.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card blue" style="flex:1; display:flex; flex-direction:column; justify-content:space-between;">
+        <div>
+          <h3>Our Core Thesis: "Spatial RAG" for Physical World Models</h3>
+          <p style="margin-bottom:0.14in;">
+            Just as <strong>RAG</strong> grounded LLMs in external knowledge to curb factual hallucinations, real-world video models need <strong>Dual-Memory Spatial Grounding</strong>:
+          </p>
+          <ul>
+            <li><strong>Symbolic Metric Memory (Open GIS):</strong> Public 3D OpenStreetMap / CityGML LoD2 locks global metric topology, scale, zero-covisibility turns, and vector map edits.</li>
+            <li><strong>Static Episodic Visual Memory (Open Street Views):</strong> Wide-baseline posed photos provide real architectural appearance with transient vehicles/pedestrians masked out.</li>
+            <li><strong>Implicit SE(3) Fusion (ZeroRICE):</strong> Inject exact 3D ray geometry inside self-attention — no brittle 3DGS warping!</li>
+          </ul>
+        </div>
+        <div style="background:#0f172a; color:#f8fafc; padding:0.14in 0.18in; border-radius:8px; font-size:11.5pt;">
+          <strong>2026 Industry Validation:</strong> Both <em>World Labs (Atlas, Dec 8)</em> and <em>Niantic Spatial (Vega, Sept–Dec 8)</em> just validated the two halves of this exact gap — neither combines generative RICE video with open cartography.
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>Fake Worlds of World Models · CartoWorld Proposal</span><span>TUM Cartography &amp; Visual Analytics</span></div>
+</section>
+
+<!-- SLIDE 3: LANDSCAPE POSITIONING -->
+<section class="slide">
+  <div class="topbar">
+    <span class="tag">2. Positioning · The 2026 Three-Way Landscape</span>
+    <span class="pagenum">03 / 09</span>
+  </div>
+  <h2>Bridging Generative Video World Models &amp; Metric Geospatial Ground Truth</h2>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:22%;">Approach</th>
+        <th style="width:20%;">Core Mechanism</th>
+        <th style="width:14%;">Metric Scale &amp; Geolocation</th>
+        <th style="width:14%;">Zero-Shot Unseen City</th>
+        <th style="width:15%;">Sparse Views &amp; Dynamic Video</th>
+        <th style="width:15%;">GIS Vector Map-Editable</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>World Labs Atlas</strong><br/><span style="font-size:10pt;color:#64748b;">(Dec 2026 · 14B, 1024 B200s)</span></td>
+        <td>Multi-view video diffusion + RICE ray attention</td>
+        <td style="color:#b91c1c;font-weight:700;">No</td>
+        <td>Visual prior only</td>
+        <td style="color:#15803d;font-weight:700;">Yes (HD video)</td>
+        <td style="color:#b91c1c;font-weight:700;">No</td>
+      </tr>
+      <tr>
+        <td><strong>Niantic Spatial Vega / LGM</strong><br/><span style="font-size:10pt;color:#64748b;">(Dec 2026 · Proprietary scans)</span></td>
+        <td>Metric 3DGS + meshes + Visual Positioning</td>
+        <td style="color:#15803d;font-weight:700;">Yes (scanned)</td>
+        <td style="color:#b91c1c;font-weight:700;">No (scan req.)</td>
+        <td style="color:#b91c1c;font-weight:700;">Static 3DGS</td>
+        <td style="color:#b91c1c;font-weight:700;">Manual mesh</td>
+      </tr>
+      <tr>
+        <td><strong>AV Driving Simulators</strong><br/><span style="font-size:10pt;color:#64748b;">(MagicDrive, DriveDreamer, Vista)</span></td>
+        <td>Video diffusion + AV HD maps + 3D LiDAR boxes</td>
+        <td style="color:#15803d;font-weight:700;">Yes (AV map)</td>
+        <td style="color:#b91c1c;font-weight:700;">No (AV fleet)</td>
+        <td style="color:#15803d;font-weight:700;">Yes</td>
+        <td>Box-level only</td>
+      </tr>
+      <tr class="highlight">
+        <td><strong>CartoWorld (Ours)</strong><br/><span style="font-size:10pt;color:#1e40af;">(TUM · 100% Open Data, 14.9M adapter)</span></td>
+        <td>Open 3D OSM/LoD2 + Static Visual Memory + ZeroRICE</td>
+        <td style="color:#15803d;">Yes (WGS84/ENU)</td>
+        <td style="color:#15803d;">Yes (Open Data)</td>
+        <td style="color:#15803d;">Yes (12-FPS HD)</td>
+        <td style="color:#15803d;">Yes (Vector GIS)</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="grid2" style="margin-top:0.24in;">
+    <div class="card green">
+      <h3>Why Top Venues (ICML / ICCV 2027) Care</h3>
+      <ul>
+        <li><strong>ICML angle:</strong> <em>Dual-Memory Spatial RAG</em> + parameter-efficient Zero-Init SE(3) adaptation (~15M params) to eliminate spatial hallucination in generative world models.</li>
+        <li><strong>ICCV angle:</strong> Resolving <em>3DGS vs. Implicit Memory</em> at city scale + <em>GIS-editable real-world video digital twins</em> from zero LiDAR / zero proprietary maps.</li>
+      </ul>
+    </div>
+    <div class="card blue">
+      <h3>Unique Killer Capability Nobody Else Has</h3>
+      <p>Edit any street or building directly in open 3D GIS (demolish a block, insert a new building, shift lanes) and immediately synthesize a coherent, metric-scale <strong>12-FPS HD video drive-through</strong> of that edited <em>real</em> city corridor.</p>
+    </div>
+  </div>
+  <div class="footer"><span>Fake Worlds of World Models · CartoWorld Proposal</span><span>TUM Cartography &amp; Visual Analytics</span></div>
+</section>
+
+<!-- SLIDE 4: ARCHITECTURE -->
+<section class="slide accent-bg">
+  <div class="topbar">
+    <span class="tag">3. Method · CartoWorld Dual-Memory ZeroRICE Architecture</span>
+    <span class="pagenum">04 / 09</span>
+  </div>
+  <h2>Four Clean Mechanisms Built on a Frozen Video Backbone (14.87M Trainable Params)</h2>
+  <div class="grid2">
+    <div class="col" style="gap:0.16in;">
+      <div class="card">
+        <h3>1. Smooth 12-FPS Native Video Alignment</h3>
+        <p>Matches <strong>12-FPS HD video</strong> (832×480 16:9, 13 frames → 4 causal target latents) to Wan2.1's 4× 3D VAE — completely eliminating the horizontal smearing caused by sparse crowdsourced photo jumps.</p>
+      </div>
+      <div class="card">
+        <h3>2. SegFormer Static Episodic Memory (Zero Ghost Traffic)</h3>
+        <p>Wide-baseline disjoint references (0% target-frame <em>I<sub>0</sub></em> shortcut) have dynamic agents (Cityscapes IDs 11–18: cars, trucks, buses, cyclists, peds) masked in latent space while keeping <strong>buildings, curbs, poles, traffic lights, and trees</strong> intact.</p>
+      </div>
+      <div class="card">
+        <h3>3. Open 3D Cartographic Prior + Latent-Zero Edit Dropout</h3>
+        <p>Perspective-projected Overpass 3D OSM / CityGML LoD2 + 20% random ref-region dropout trains seamless counterfactual turns and GIS demolition/infill edits.</p>
+      </div>
+    </div>
+    <div class="col" style="gap:0.16in;">
+      <div class="card blue" style="flex:1;">
+        <h3>4. Zero-Init SE(3) Ray-Frame Attention (ZeroRICE)</h3>
+        <p style="margin-bottom:0.08in;">Attached to <strong>21 self-attention blocks</strong> (15 VACE + 6 main DiT; only <strong>4.64M params</strong>) with exact per-camera intrinsics <strong>K<sub>n</sub></strong>:</p>
+        <div class="eq">q̃<sub>i</sub> = q<sub>i</sub> T<sub>i</sub><sup>−1</sup>, &nbsp;&nbsp; k̃<sub>j</sub> = k<sub>j</sub> T<sub>j</sub><sup>T</sup> &nbsp;&nbsp;⇒&nbsp;&nbsp; ⟨q̃<sub>i</sub>, k̃<sub>j</sub>⟩ = q<sub>i</sub> (T<sub>i</sub><sup>−1</sup> T<sub>j</sub>) k<sub>j</sub><sup>T</sup></div>
+        <ul>
+          <li><strong>Zero Step-0 disruption:</strong> <code>q_out</code> initialized to exact zero → 100% pretrained Wan2.1 quality preserved at initialization.</li>
+          <li><strong>Native FlashSDPA:</strong> 16 geometric channels concatenated onto Q, K (128 → 144) with zero-padded V (7–11 GB VRAM on L4!).</li>
+          <li><strong>Decoupled Geometry / Memory CFG:</strong> Null camera <code>S = diag(1,1,1,-1)</code> (<code>det = -1</code>) + <code>p(t=1) = 0.10</code> pure-noise supervision:</li>
+        </ul>
+        <div class="eq" style="font-size:12.5pt;">v<sub>out</sub> = v<sub>00</sub> + w<sub>geo</sub>(v<sub>0m</sub> − v<sub>00</sub>) + w<sub>ref</sub>(v<sub>rm</sub> − v<sub>0m</sub>)</div>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>Fake Worlds of World Models · CartoWorld Proposal</span><span>TUM Cartography &amp; Visual Analytics</span></div>
+</section>
+
+<!-- SLIDE 5: VISUAL PROOF 1 (BOSTON FULL-RES) -->
+<section class="slide">
+  <div class="topbar">
+    <span class="tag">4. Early Proof-of-Concept · Native 832×480 Held-Out Generation</span>
+    <span class="pagenum">05 / 09</span>
+  </div>
+  <h2>Single-L4 Prototype (Only 50 Steps!): Held-Out Boston Seaport (Zero I<sub>0</sub>)</h2>
+  <div class="kpi-row">
+    <div class="kpi"><div class="val">0.362 → 0.116</div><div class="lbl">Held-Out Val FM Loss (−68%)</div></div>
+    <div class="kpi"><div class="val">75.8–91.7%</div><div class="lbl">Boston Held-Out Layout mIoU</div></div>
+    <div class="kpi"><div class="val">14.5–18.9 dB</div><div class="lbl">Boston Held-Out PSNR</div></div>
+    <div class="kpi"><div class="val">99.7%</div><div class="lbl">12-FPS Temporal Motion Match</div></div>
+  </div>
+  <div class="img-box">
+    <img src="../assets/boston_seaport_832x480.jpg" alt="Boston Seaport 832x480" />
+  </div>
+  <p class="caption">
+    <strong>1:1 Native 832×480 held-out Boston Seaport (scene-0103, Step 50, ~15 min on a single 24 GB L4).</strong>
+    <strong>Left:</strong> Pure Overpass 3D OSM input. <strong>Middle:</strong> CartoWorld output from only 2 wide-baseline masked references + 3D OSM (zero horizontal smearing, zero ghost cars, crisp red-brick Seaport facades &amp; arches). <strong>Right:</strong> Real held-out 12-FPS GT (never given).
+  </p>
+  <div class="footer"><span>Fake Worlds of World Models · CartoWorld Proposal</span><span>TUM Cartography &amp; Visual Analytics</span></div>
+</section>
+
+<!-- SLIDE 6: DATA PIPELINE QA -->
+<section class="slide accent-bg">
+  <div class="topbar">
+    <span class="tag">5. Pipeline Verification · Pose-to-OSM Lock &amp; Dynamic Masking</span>
+    <span class="pagenum">06 / 09</span>
+  </div>
+  <h2>100% Open Data Grounding Across Continents (Boston &amp; Singapore)</h2>
+  <div class="grid2">
+    <div class="col">
+      <h3>Centimeter SLAM-to-3D OSM Alignment QA</h3>
+      <div class="img-box">
+        <img src="../assets/slam_osm_alignment_qa.jpg" alt="SLAM OSM QA" />
+      </div>
+      <p class="caption">50/50 overlay of real 12-FPS frames against pure public Overpass 3D OSM in Boston Seaport, Singapore One-North, and Singapore Queenstown — zero proprietary HD maps or LiDAR used.</p>
+    </div>
+    <div class="col">
+      <h3>SegFormer Dynamic-Agent Memory Masking QA</h3>
+      <div class="img-box">
+        <img src="../assets/segformer_dynmask_qa.jpg" alt="SegFormer DynMask QA" />
+      </div>
+      <p class="caption">Transient vehicles and pedestrians (red, ~10.1% avg area) are zeroed in reference latent memory before entering attention, while permanent facades, curbs, poles, traffic lights, and trees stay intact.</p>
+    </div>
+  </div>
+  <div class="footer"><span>Fake Worlds of World Models · CartoWorld Proposal</span><span>TUM Cartography &amp; Visual Analytics</span></div>
+</section>
+
+<!-- SLIDE 7: MULTI-CLIP STORYBOARD -->
+<section class="slide">
+  <div class="topbar">
+    <span class="tag">6. Qualitative Consistency · Multi-Clip Held-Out Video Rollouts</span>
+    <span class="pagenum">07 / 09</span>
+  </div>
+  <h2>Held-Out Boston &amp; Singapore Rollouts (Step 50, Zero I<sub>0</sub>, 12-FPS)</h2>
+  <div class="grid2">
+    <div class="col-wide">
+      <div class="img-box">
+        <img src="../assets/slide7_rollouts_highlight.jpg" alt="Boston & Singapore Rollout Highlights" />
+      </div>
+    </div>
+    <div class="col" style="gap:0.16in;">
+      <div class="card green">
+        <h3>Key Visual Wins (Step 50)</h3>
+        <ul>
+          <li><strong>Boston Clips 1–3:</strong> Consistent brick architecture, window cadence, and double-yellow centerlines reaching <strong>18.0–18.9 dB</strong> and <strong>81.1%–91.7% mIoU</strong>.</li>
+          <li><strong>Singapore Queenstown:</strong> Even where Overpass OSM has sparse buildings along tree-lined boulevards, ZeroRICE + refs synthesize black-and-white curbs, dark-asphalt lanes, trees, and towers cleanly (<strong>14.1–15.2 dB</strong>).</li>
+        </ul>
+      </div>
+      <div class="card amber">
+        <h3>Honest Artifacts Already Diagnosed</h3>
+        <ul>
+          <li><strong>Curb patch from zeroed cars:</strong> Fixed next by setting VACE's binary <code>mask=1</code> on dynamic ref pixels so the model explicitly inpaints from alternate views.</li>
+          <li><strong>Coarse OSM LoD1 heights:</strong> Fixed next by dual-tier <strong>LoD2 + OSM + map jitter</strong> so ZeroRICE overrides noisy OSM walls when real views exist.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>Fake Worlds of World Models · CartoWorld Proposal</span><span>TUM Cartography &amp; Visual Analytics</span></div>
+</section>
+
+<!-- SLIDE 8: CONTROLLED ABLATION PLAN -->
+<section class="slide accent-bg">
+  <div class="topbar">
+    <span class="tag">7. Paper Roadmap · ICML 2027 / ICCV 2027 Controlled Ablations</span>
+    <span class="pagenum">08 / 09</span>
+  </div>
+  <h2>Falsifiable Ablation Matrix on Identical Open Video &amp; Compute Budget</h2>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:19%;">Paper Table</th>
+        <th style="width:36%;">Controlled Baselines (Same 1.3B Backbone)</th>
+        <th style="width:45%;">Core Scientific Claim Proven</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Table 1<br/>Core Grounding</strong></td>
+        <td>Views-only (Atlas-style) · Map-only · Explicit 3DGS-Warped · <strong>CartoWorld (Map + Views)</strong></td>
+        <td>Views-only hallucinates on 90°–180° turns; Map-only loses real-place identity; 3DGS breaks on sparse baselines; <strong>CartoWorld wins both Geo R@1/LPIPS/FVD and Layout mIoU</strong>.</td>
+      </tr>
+      <tr>
+        <td><strong>Table 2<br/>Cartography Tiers</strong></td>
+        <td>No Map · LoD1 OSM · CityGML LoD2 · <strong>Dual-Tier LoD2 + OSM (w/ map jitter)</strong></td>
+        <td>Quantifies how soft map conditioning lets ZeroRICE visual memory override coarse LoD1 OSM height/offset errors while preserving LoD2 precision and zero-shot unseen cities.</td>
+      </tr>
+      <tr>
+        <td><strong>Table 3<br/>Mechanism Ablations</strong></td>
+        <td>Plücker vs. <strong>ZeroRICE</strong> · Dynamic Mask (off / zero / <strong>zero + mask=1</strong>) · Anti-Shortcut (I<sub>0</sub> vs. <strong>0% I<sub>0</sub></strong>)</td>
+        <td>Isolates each component's gain on metric camera control (+3.5 m shift, +25° turn), ghost-traffic removal, and counterfactual compliance.</td>
+      </tr>
+      <tr>
+        <td><strong>Table 4<br/>Zero-Shot &amp; GIS Edits</strong></td>
+        <td>Unseen European/Asian cities (KITTI-360, Munich LoD2, Zurich) + <strong>Demolish / Infill / Lane-Shift</strong></td>
+        <td>Demonstrates open-data zero-shot generalization and interactive GIS-editable real-world video simulation impossible for Atlas or 3DGS.</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="card blue" style="margin-top:0.2in;">
+    <h3>Multi-City Open Data Suite (Zero Proprietary HD Maps)</h3>
+    <p><strong>nuScenes</strong> (Boston Seaport + Singapore + Boston BPDA 3D LoD2) + <strong>KITTI-360</strong> (Karlsruhe + Baden-Württemberg LoD2) + <strong>Munich Bavaria CityGML LoD2 &amp; Zero-Shot Zurich</strong>.</p>
+  </div>
+  <div class="footer"><span>Fake Worlds of World Models · CartoWorld Proposal</span><span>TUM Cartography &amp; Visual Analytics</span></div>
+</section>
+
+<!-- SLIDE 9: COMPUTE ASK & COLLABORATION -->
+<section class="slide dark">
+  <div class="topbar">
+    <span class="tag">8. Collaboration &amp; Compute Ask · Scaling to ICML / ICCV 2027</span>
+    <span class="pagenum">09 / 09</span>
+  </div>
+  <h2>How Collaborators &amp; Compute Accelerate This to a Top-Tier Paper</h2>
+  <div class="grid2" style="margin-top:0.1in;">
+    <div class="col" style="gap:0.18in;">
+      <div class="card darkcard">
+        <h3 style="color:#38bdf8;">Compute Budget Needed (Modest &amp; High-ROI)</h3>
+        <p style="margin-bottom:0.12in;">Each micro-batch uses only <strong>7–11 GB VRAM</strong> and scales cleanly via DDP:</p>
+        <ul style="margin-top:0.06in;">
+          <li><strong>Full multi-city 1,500-step run (eff_bs=32):</strong> ~3 hrs on 8× A100/H100 (vs. 30+ hrs interrupted on Colab L4).</li>
+          <li><strong>Complete 4-Table Ablation Suite (~8 runs):</strong> ~25–30 node-hours (~1.5 days on 8× A100/H100).</li>
+          <li><strong>Total Ask:</strong> <strong>250–400 A100/H100 GPU-hours</strong> (~1 week on a single academic node).</li>
+        </ul>
+      </div>
+      <div class="card darkcard">
+        <h3 style="color:#34d399;">Target Timeline</h3>
+        <ul>
+          <li><strong>Dec 2026 – Jan 2027:</strong> Scale multi-city smooth video (nuScenes + KITTI-360 + LoD2), fix explicit <code>mask=1</code> &amp; soft map prior, run Tables 1–3.</li>
+          <li><strong>Late Jan 2027:</strong> <strong>ICML 2027</strong> checkpoint (if ablations &amp; HD visuals lock early).</li>
+          <li><strong>Early Mar 2027:</strong> <strong>ICCV 2027</strong> flagship submission + open <em>GeoWorld-Bench</em> &amp; HD map-edit video reel.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="col" style="gap:0.18in;">
+      <div class="card darkcard" style="flex:1;">
+        <h3 style="color:#fbbf24;">Open Co-Author &amp; Collaboration Tracks</h3>
+        <ul>
+          <li><strong>1. Distributed Training &amp; Backbone Scaling:</strong> Multi-GPU DDP training + optional scaling to Wan2.1-14B or 2D-VAE architectures.</li>
+          <li><strong>2. 3D Cartography &amp; LoD2 Integration:</strong> Open CityGML LoD2 loaders (Bavaria, Boston BPDA, Berlin, PLATEAU) &amp; uncertainty-aware map conditioning.</li>
+          <li><strong>3. Standardized Grounding Benchmark:</strong> Automated FVD, LPIPS, DINOv2 Geo R@1, VGGT pose error, and GIS edit-fidelity evaluation suite.</li>
+          <li><strong>4. Interactive Few-Step Distillation:</strong> 4–8 step consistency / DMD distillation for real-time GIS-to-video urban digital twins.</li>
+        </ul>
+      </div>
+      <div style="background:rgba(56,189,248,0.16); border:1px solid rgba(56,189,248,0.5); border-radius:10px; padding:0.16in 0.22in;">
+        <div style="font-size:13.5pt; font-weight:700; color:#f8fafc;">Let's Build Grounded World Models Together</div>
+        <div style="font-size:11.5pt; color:#bae6fd; margin-top:0.05in;">
+          Hari Krishna Gadi · TUM Chair of Cartography &amp; Visual Analytics · <strong>gadiharikrishna@gmail.com</strong><br/>
+          Code, Preprint PDF &amp; Proposal: <strong>github.com/harikrishnagadi/cartoworld</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>Fake Worlds of World Models · CartoWorld Proposal</span><span>TUM Cartography &amp; Visual Analytics</span></div>
+</section>
+
+</body>
+</html>

@@ -5,8 +5,15 @@
 > *Working Paper & Research Prototype — Hari Krishna Gadi (Chair of Cartography & Visual Analytics, Technical University of Munich)*
 
 [![Target Venues](https://img.shields.io/badge/Targets-ICML%202027%20%7C%20ICCV%202027-blue)](docs/COLLABORATOR_PROPOSAL.md)
+[![Paper Draft PDF](https://img.shields.io/badge/Paper%20Draft-PDF-red)](paper/fake_worlds_of_world_models.pdf)
+[![Proposal Slides PDF](https://img.shields.io/badge/Proposal%20Slides-PDF-purple)](slides/project_proposal_slides.pdf)
 [![Backbone](https://img.shields.io/badge/Backbone-Wan2.1--VACE--1.3B%20%2B%20ZeroRICE-green)](docs/ARCHITECTURE.md)
 [![Data](https://img.shields.io/badge/Data-100%25%20Open%20(OSM%20%2F%20LoD2%20%2B%20Open%20Video)-orange)](#open-data-pipeline)
+
+> **Quick Links for Collaborators:**
+> - **Working Paper Draft (PDF + LaTeX):** [`paper/fake_worlds_of_world_models.pdf`](paper/fake_worlds_of_world_models.pdf) ([`.tex`](paper/fake_worlds_of_world_models.tex))
+> - **Project Proposal & Compute-Ask Slide Deck (9-Slide 16:9 PDF):** [`slides/project_proposal_slides.pdf`](slides/project_proposal_slides.pdf)
+> - **Detailed Research Plan & Ablation Matrix:** [`docs/COLLABORATOR_PROPOSAL.md`](docs/COLLABORATOR_PROPOSAL.md)
 
 ---
 

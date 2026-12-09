@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*.pt
+*.pth
+*.safetensors
+*.mp4
+*.tgz
+*.tar.gz
+data/
+cache/
+outputs/
+.DS_Store
+.venv/
+*.egg-info/
+dist/
+build/

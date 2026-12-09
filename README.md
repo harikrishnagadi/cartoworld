@@ -52,11 +52,11 @@ Even at **early prototype scale (only 25–50 optimizer steps on a single 24 GB 
 
 ### 3.1 Held-Out Quantitative Trajectory (Boston Seaport + Singapore Queenstown)
 
-| Checkpoint (Single L4 GPU) | Held-Out `val_fm` ↓ | Held-Out Mean PSNR ↑ | Boston Seaport Clips 1–3 PSNR / Layout mIoU | Temporal Motion Match |
-|---|:---:|:---:|:---:|:---:|
-| Step 0 (`ZeroRICE` init) | `0.3624` | — | — | — |
-| **Step 25 (~7 min train)** | `0.1249` | `15.49 dB` | `14.96–18.26 dB` / **`73.0–89.1%`** | **`99.7%`** |
-| **Step 50 (~15 min train)** | *improving* | *climbing* | `14.51–18.90 dB` / **`75.8–91.7%`** | *smooth 12-FPS* |
+| Checkpoint (Single L4 GPU) | Held-Out `val_fm` ↓ | Mean PSNR ↑ | VGG-LPIPS ↓ | Color ΔE ↓ | Mean mIoU ↑ (Boston Clips 1–3) |
+|---|:---:|:---:|:---:|:---:|:---:|
+| Step 0 (`ZeroRICE` init) | `0.3624` | — | — | — | — |
+| **Step 25 (~7 min train)** | `0.1249` | `15.49 dB` | `1.4186` | `9.96` | `61.2%` (`73.0–89.1%`) |
+| **Step 50 (~15 min train)** | **`0.1163`** | `15.43 dB` | **`1.4077`** | **`9.41`** | **`63.7%` (`75.8–91.7%`)** |
 
 ### 3.2 `1:1` Native `832×480` Held-Out Boston Seaport Generation (Step 50, Zero `I_0`)
 *Left: Pure Overpass 3D OSM input · Middle: CartoWorld `ZeroRICE` output (native `832×480`) · Right: Real `12-FPS` GT (never given)*

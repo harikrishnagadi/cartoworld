@@ -4,6 +4,7 @@ __pycache__/
 *.pth
 *.safetensors
 *.mp4
+!assets/videos/*.mp4
 *.tgz
 *.tar.gz
 data/

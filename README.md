@@ -76,7 +76,21 @@ Even at **early prototype scale (only 25–50 optimizer steps on a single 24 GB 
 ![SLAM to OSM Alignment QA](assets/slam_osm_alignment_qa.jpg)
 ![SegFormer Dynamic Masking QA](assets/segformer_dynmask_qa.jpg)
 
-### 3.4 Multi-Clip Held-Out Storyboard (Boston Seaport + Singapore Queenstown)
+### 3.4 Counterfactual Camera Control & GIS Map-Editable Urban Simulation (Held-Out Boston Seaport)
+*Row 1: Original held-out trajectory (`0` `I_0`) · Row 2: Counterfactual `+3.5 m` lateral lane shift (`L1 = 15.2`) · Row 3: Counterfactual `+25°` smooth right turn (`L1 = 25.9`) · Row 4: **GIS Map Edit — inserting a new `28 m` building polygon into OSM** (`L1 = 25.4`), synthesized coherently in Boston red-brick style via native latent-zero reference masking.*
+
+![Boston Counterfactuals & GIS Map Edit](assets/boston_counterfactuals_and_mapedit.jpg)
+
+### 3.5 Proof-of-Concept `12-FPS` Videos (H.264 MP4)
+
+| Demo Video (12-FPS H.264, `0` `I_0`) | Description | Link |
+|---|---|---|
+| **2×2 Counterfactual & GIS Map-Edit Reel** | Original · `+3.5 m` Lane Shift · `+25°` Right Turn · Insert `28 m` Building (Boston Seaport) | [`boston_counterfactuals_and_mapedit_2x2.mp4`](assets/videos/boston_counterfactuals_and_mapedit_2x2.mp4) |
+| **Held-Out Boston Clip 3 vs. Real GT** | Side-by-side (`CartoWorld Left` \| `Real GT Right`), `18.90 dB` PSNR, `91.7%` mIoU | [`boston_seaport_clip3_vs_gt.mp4`](assets/videos/boston_seaport_clip3_vs_gt.mp4) |
+| **Held-Out Boston Clip 1 vs. Real GT** | Side-by-side archway corridor (`Step 75`), `76.1%` mIoU, zero ghost cars | [`boston_seaport_clip1_vs_gt.mp4`](assets/videos/boston_seaport_clip1_vs_gt.mp4) |
+| **Held-Out Singapore Queenstown vs. Real GT** | Tree-lined avenue with zero OSM buildings reconstructed via `ZeroRICE` + refs | [`singapore_queenstown_vs_gt.mp4`](assets/videos/singapore_queenstown_vs_gt.mp4) |
+
+### 3.6 Multi-Clip Held-Out Storyboard (Boston Seaport + Singapore Queenstown)
 ![Held-out 6-clip Storyboard](assets/heldout_storyboard.jpg)
 
 ---

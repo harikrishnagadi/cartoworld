@@ -1,7 +1,7 @@
 # Fake Worlds of World Models
 ### Cartographic Dual-Memory Grounding for Real-World Video Simulation (`CartoWorld`)
 
-> **Zero-Hallucination, Metric-Scale, GIS-Editable Real-World Video Generation from 100% Open Data**  
+> **Zero-Hallucination, Metric-Scale, Real-World Video Grounding from 100% Open Data**  
 > *Working Paper & Research Prototype — Hari Krishna Gadi (Chair of Cartography & Visual Analytics, Technical University of Munich)*
 
 [![Target Venues](https://img.shields.io/badge/Targets-ICML%202027%20%7C%20ICCV%202027-blue)](docs/COLLABORATOR_PROPOSAL.md)
@@ -19,15 +19,15 @@
 
 ## 1. The Research Problem
 
-Modern generative video world models generate *plausible* streets, **not *the* real world**: whenever camera viewpoints diverge or covisibility drops, they hallucinate fictional roads and buildings and suffer from arbitrary monocular scale. Conversely, explicit 3D reconstruction methods (3D Gaussian Splatting, proprietary AV HD maps) preserve metric geometry where densely scanned, **but break down under sparse views, fail to generalize zero-shot to unseen cities, and cannot be dynamically simulated or GIS-edited.**
+Modern generative video world models generate *plausible* streets, **not *the* real world**: whenever camera viewpoints diverge or covisibility drops, they hallucinate fictional roads and buildings and suffer from arbitrary monocular scale. Conversely, explicit 3D reconstruction methods (3D Gaussian Splatting, proprietary AV HD maps) preserve metric geometry where densely scanned, **but break down under sparse views, fail to generalize zero-shot to unseen cities, and cannot dynamically simulate novel trajectories.**
 
 **CartoWorld bridges this exact gap** — functioning as **Spatial RAG for World Models** using **zero LiDAR, zero proprietary HD maps, and zero per-scene 3DGS optimization**:
 
-| Paradigm | Metric Scale & Real Place | Zero-Shot Unseen City | Sparse Views / `90°–180°` Turns | Dynamic Video & GIS Map Editing |
+| Paradigm | Metric Scale & Real Place | Zero-Shot Unseen City | Sparse Views / `90°–180°` Turns | Open Data & Dynamic Video |
 |---|:---:|:---:|:---:|:---:|
-| Pure Generative Video World Models *(e.g. Atlas)* | No | Visual prior only | Hallucinates unseen streets | Video only (no GIS editability) |
-| Explicit 3DGS / Proprietary HD Maps *(e.g. Vega / AV)* | Yes (where scanned) | No | Brittle warping artifacts | Static geometry (manual mesh edit) |
-| **CartoWorld (Ours)** | **Yes (WGS84 / ENU)** | **Yes (100% Open Data)** | **Yes (`ZeroRICE` + 3D Map)** | **Yes (12-FPS HD + GIS Edits)** |
+| Pure Generative Video World Models *(e.g. Atlas)* | No | Visual prior only | Hallucinates unseen streets | Video only (ungrounded) |
+| Explicit 3DGS / Proprietary HD Maps *(e.g. Vega / AV)* | Yes (where scanned) | No | Brittle warping artifacts | Proprietary / static 3DGS |
+| **CartoWorld (Ours)** | **Yes (WGS84 / ENU)** | **Yes (100% Open Data)** | **Yes (`ZeroRICE` + 3D Map)** | **Yes (100% Open, 12-FPS HD)** |
 
 ---
 
@@ -35,7 +35,7 @@ Modern generative video world models generate *plausible* streets, **not *the* r
 
 CartoWorld adapts a frozen pretrained video diffusion transformer (`Wan2.1-VACE-1.3B`, **14.87M trainable parameters**) to fuse two complementary memories of a real physical place:
 
-1. **Symbolic Metric Prior (Open 3D Cartography):** Perspective-projected 3D OpenStreetMap (and CityGML LoD2 where available) rendered into the exact metric target camera trajectory — providing global topology, scale, zero-covisibility fallback, and direct **GIS vector editability** (demolish/infill buildings, shift lanes).
+1. **Symbolic Metric Prior (Open 3D Cartography):** Perspective-projected 3D OpenStreetMap (and CityGML LoD2 where available) rendered into the exact metric target camera trajectory — providing global topology, metric scale, and zero-covisibility fallback against road/building hallucinations.
 2. **Static Episodic Visual Memory (`R_1..R_k`):** Wide-baseline posed street views retrieved from *disjoint* captures/timestamps (`0%` target-frame copy shortcuts). A frozen `SegFormer-B2` masks out transient dynamic agents (cars, trucks, buses, cyclists, pedestrians) in latent space while **preserving permanent static street furniture** (facades, poles, traffic lights, signs, trees).
 3. **Zero-Init `SE(3)` Ray-Frame Attention (`ZeroRICE`):** Inspired by World Labs' RICE, we attach lightweight zero-initialized geometric Q/K projections (`4.64M` params across 21 self-attention blocks) computing exact `SE(3)`-invariant per-patch ray transforms `q_i T_i^{-1} T_j k_j^T` with per-camera intrinsics `K` inside native `144`-dim FlashSDPA — achieving **zero Step-0 disruption** to the pretrained video backbone.
 4. **Decoupled Geometry / Memory CFG:** Using an orthogonal reflection null camera `S = diag(1, 1, 1, -1)` (`det = -1`) plus joint map/memory dropout during training enables independent inference guidance over **3D cartographic geometry (`w_geo`)** and **real-place visual appearance (`w_ref`)**.
@@ -46,7 +46,6 @@ flowchart LR
     B["Wide-Baseline Street Views\n(R_1..R_k, Zero I_0)"] -->|"SegFormer Dynamic\nAgent Masking"| C
     P["Metric Camera Trajectory\n& Per-View Intrinsics K"] -->|"21-Layer ZeroRICE\nSE(3) Ray-Frame Attn"| C
     C -->|"Decoupled\n(w_geo, w_ref) CFG"| D["Clean 12-FPS 832x480\nReal-Place Video"]
-    A -.->|"GIS Vector Edit\n(Demolish / Infill)"| C
 ```
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for full mathematical details.
@@ -76,16 +75,16 @@ Even at **early prototype scale (only 25–50 optimizer steps on a single 24 GB 
 ![SLAM to OSM Alignment QA](assets/slam_osm_alignment_qa.jpg)
 ![SegFormer Dynamic Masking QA](assets/segformer_dynmask_qa.jpg)
 
-### 3.4 Counterfactual Camera Control & GIS Map-Editable Urban Simulation (Held-Out Boston Seaport)
-*Row 1: Original held-out trajectory (`0` `I_0`) · Row 2: Counterfactual `+3.5 m` lateral lane shift (`L1 = 15.2`) · Row 3: Counterfactual `+25°` smooth right turn (`L1 = 25.9`) · Row 4: **GIS Map Edit — inserting a new `28 m` building polygon into OSM** (`L1 = 25.4`), synthesized coherently in Boston red-brick style via native latent-zero reference masking.*
+### 3.4 Metric Counterfactual Camera Control (Held-Out Boston Seaport)
+*Row 1: Original held-out trajectory (`0` `I_0`) · Row 2: Counterfactual `+3.5 m` lateral lane shift (`L1 = 15.2`) moving cleanly into the right lane · Row 3: Counterfactual `+25°` smooth right turn (`L1 = 25.9`) preserving real Boston architecture and perspective.*
 
-![Boston Counterfactuals & GIS Map Edit](assets/boston_counterfactuals_and_mapedit.jpg)
+![Boston Counterfactual Camera Control](assets/boston_counterfactuals.jpg)
 
 ### 3.5 Proof-of-Concept `12-FPS` Videos (H.264 MP4)
 
 | Demo Video (12-FPS H.264, `0` `I_0`) | Description | Link |
 |---|---|---|
-| **2×2 Counterfactual & GIS Map-Edit Reel** | Original · `+3.5 m` Lane Shift · `+25°` Right Turn · Insert `28 m` Building (Boston Seaport) | [`boston_counterfactuals_and_mapedit_2x2.mp4`](assets/videos/boston_counterfactuals_and_mapedit_2x2.mp4) |
+| **3-Panel Metric Counterfactual Reel** | Original · `+3.5 m` Lane Shift · `+25°` Right Turn (Held-Out Boston Seaport) | [`boston_counterfactuals_3panel.mp4`](assets/videos/boston_counterfactuals_3panel.mp4) |
 | **Held-Out Boston Clip 3 vs. Real GT** | Side-by-side (`CartoWorld Left` \| `Real GT Right`), `18.90 dB` PSNR, `91.7%` mIoU | [`boston_seaport_clip3_vs_gt.mp4`](assets/videos/boston_seaport_clip3_vs_gt.mp4) |
 | **Held-Out Boston Clip 1 vs. Real GT** | Side-by-side archway corridor (`Step 75`), `76.1%` mIoU, zero ghost cars | [`boston_seaport_clip1_vs_gt.mp4`](assets/videos/boston_seaport_clip1_vs_gt.mp4) |
 | **Held-Out Singapore Queenstown vs. Real GT** | Tree-lined avenue with zero OSM buildings reconstructed via `ZeroRICE` + refs | [`singapore_queenstown_vs_gt.mp4`](assets/videos/singapore_queenstown_vs_gt.mp4) |
@@ -100,7 +99,7 @@ Even at **early prototype scale (only 25–50 optimizer steps on a single 24 GB 
 This repo intentionally reflects our **current clean architecture only** (earlier exploratory baselines/ablations will be added cleanly as reproducible ablation configs). Two concrete engineering improvements are already queued for our next iteration:
 
 1. **Explicit VACE Validity Masks for Dynamic Reference Pixels:** Currently, masked cars/pedestrians are zeroed in reference latents (`z_ref[dyn] = 0`) while leaving VACE's binary mask at `0`, which can create small fuzzy patches near masked curbs (visible on the right curb in the Step-50 Boston frame). Setting `mask = 1` on dynamic ref pixels lets the model explicitly ignore occluded areas and pull static background from other views or 3D OSM.
-2. **Soft Cartographic Prior (Preventing Noisy OSM From Overriding Real Views):** Pure Overpass OSM lacks exact building heights (`LoD1` defaults) and can have `0.5–2 m` footprint drift. Adding **map-tier dropout (CityGML LoD2 / LoD1 OSM / map-off) + map jitter** ensures `ZeroRICE` visual memory overrides coarse OSM errors wherever real photos exist, while 3D maps govern unseen corners and GIS edits. *(Note: the spherical-vs-meridional `M_PER_DEG_LAT` projection discrepancy observed in the first run is already fixed in `cartoworld/geometry.py`.)*
+2. **Soft Cartographic Prior (Preventing Noisy OSM From Overriding Real Views):** Pure Overpass OSM lacks exact building heights (`LoD1` defaults) and can have `0.5–2 m` footprint drift. Adding **map-tier dropout (CityGML LoD2 / LoD1 OSM / map-off) + map jitter** ensures `ZeroRICE` visual memory overrides coarse OSM errors wherever real photos exist, while 3D maps govern unseen corners and low-covisibility trajectories. *(Note: the spherical-vs-meridional `M_PER_DEG_LAT` projection discrepancy observed in the first run is already fixed in `cartoworld/geometry.py`.)*
 
 ---
 
@@ -119,7 +118,7 @@ cartoworld/
 ├── cartoworld/
 │   ├── geometry.py        # Exact metric ENU/WGS84 camera poses + per-camera K + ZeroRICE ray frames
 │   ├── rice_attention.py  # Zero-Init SE(3) Ray-Frame Attention (144-dim FlashSDPA)
-│   ├── cartography.py     # Pure open 3D OSM perspective renderer + GIS infill/edit utilities
+│   ├── cartography.py     # Pure open 3D OSM perspective layout renderer
 │   ├── masking.py         # SegFormer dynamic-agent reference masker + 5-class static layout mIoU
 │   └── metrics.py         # VGG perceptual distance, PSNR, Color ΔE, Laplacian sharpness
 ├── scripts/

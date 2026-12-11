@@ -7,7 +7,7 @@ Given:
 - A corresponding **symbolic 3D cartographic rendering** $\mathcal{M}_{\text{tgt}} = \{M_t\}_{t=0}^{T-1}$ projected from pure open vector GIS (OpenStreetMap / CityGML LoD2), and
 - $K$ wide-baseline posed reference views $\mathcal{R} = \{(I_r, M_r, T_r, K_r)\}_{r=1}^{K}$ retrieved from *disjoint* captures/timestamps (never including target frame $I_0$),
 
-CartoWorld predicts a temporally coherent, metric-scale video $\hat{V} \in \mathbb{R}^{T \times H \times W \times 3}$ grounded in the real physical place while supporting counterfactual trajectories and GIS map edits.
+CartoWorld predicts a temporally coherent, metric-scale video $\hat{V} \in \mathbb{R}^{T \times H \times W \times 3}$ grounded in the real physical place while supporting metric counterfactual camera trajectories (lane shifts, turns, turnbacks).
 
 ---
 
@@ -28,7 +28,7 @@ Crowdsourced or multi-pass street references contain transient vehicles and pede
 1. During caching, `SegFormer-B2 (Cityscapes)` segments each reference view $I_r$.
 2. Only **dynamic classes** (`IDs 11–18`: `person, rider, car, truck, bus, train, motorcycle, bicycle`) are dilated (`11×11` kernel) and masked to `0` in reference latent space `z_ref` (`cartoworld/masking.py`).
 3. **Static street furniture** (`pole=5, traffic_light=6, traffic_sign=7, vegetation=8, building=2, road=0, sidewalk=1`) is preserved intact so the model retrieves real-place identity without ghost traffic.
-4. During training, an additional `20%` random rectangular **latent-zero reference-region dropout** trains the model to seamlessly obey local **GIS map edits** (building demolition/infill) when edited regions are masked in `R_1..R_k` at inference time.
+4. During training, an additional `20%` random rectangular **reference-region occlusion dropout** trains the model to handle partially occluded or sparse wide-baseline references gracefully by falling back to alternate views and the 3D cartographic prior.
 
 ---
 

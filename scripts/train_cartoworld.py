@@ -8,7 +8,7 @@ Features:
   - Pure open 3D OpenStreetMap geometric prior (zero LiDAR, zero proprietary HD maps)
   - 21-layer Zero-Init SE(3) Ray-Frame Attention (ZeroRICE) with exact per-camera intrinsics K
   - Orthogonal reflection null camera S=diag(1,1,1,-1) for Decoupled Camera/Map/Ref CFG + p(t=1)=0.10
-  - Resumable foreground chunking + counterfactual (+3.5m shift, +25deg turn) & GIS map-edit demos
+  - Resumable foreground chunking & counterfactual camera control (+3.5m shift, +25deg turn)
 """
 
 from __future__ import annotations
@@ -28,7 +28,7 @@ import torch
 from PIL import Image, ImageDraw
 from torch.utils.data import DataLoader, Dataset
 
-from cartoworld.cartography import OpenOSM3DProjector, make_osm_infill_building
+from cartoworld.cartography import OpenOSM3DProjector
 from cartoworld.geometry import (
     EARTH_RADIUS_M,
     NUSCENES_MAP_ORIGINS,
@@ -353,7 +353,7 @@ def main():
                 else:
                     if np.random.rand() < 0.75:
                         in_ref = rr_b.clone()
-                        if np.random.rand() < 0.20:  # Native latent-zero region dropout for GIS map edits
+                        if np.random.rand() < 0.20:  # Random reference-region occlusion dropout for robustness
                             bw, bh = int(np.random.randint(lw // 5, lw // 2)), int(np.random.randint(lh // 3, int(lh * 0.75)))
                             x0, y0 = int(np.random.randint(0, lw - bw + 1)), int(np.random.randint(0, lh - bh + 1))
                             in_ref[:, int(np.random.randint(0, K_REFS)), y0 : y0 + bh, x0 : x0 + bw] = 0.0

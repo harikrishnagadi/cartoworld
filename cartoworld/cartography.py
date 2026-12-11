@@ -1,8 +1,7 @@
-"""Pure OpenStreetMap 3D perspective layout projector & GIS map-edit utilities (zero proprietary HD maps)."""
+"""Pure OpenStreetMap 3D perspective layout projector (zero proprietary HD maps)."""
 
 from __future__ import annotations
 
-import copy
 import json
 import math
 import re
@@ -292,39 +291,3 @@ class OpenOSM3DProjector:
                     cv2.line(canvas, tuple(tp[0]), tuple(tp[1]), (255, 220, 180), 1, cv2.LINE_AA)
 
         return canvas
-
-
-def make_osm_infill_building(
-    base_osm: OpenOSM3DProjector,
-    ref_lat: float,
-    ref_lon: float,
-    ref_az_deg: float,
-    along_m: float = 32.0,
-    right_m: float = 12.0,
-    width_m: float = 16.0,
-    depth_m: float = 18.0,
-    height_m: float = 28.0,
-) -> OpenOSM3DProjector:
-    """Insert a parametric 3D building directly into the vector OSM scene for GIS map-editable simulation."""
-    m = copy.copy(base_osm)
-    m.walls = list(base_osm.walls)
-    e0, n0 = latlon_to_enu(ref_lat, ref_lon, base_osm.origin_lat, base_osm.origin_lon)
-    az_r = math.radians(ref_az_deg)
-    fwd = np.array([math.sin(az_r), math.cos(az_r)], dtype=np.float32)
-    right = np.array([math.cos(az_r), -math.sin(az_r)], dtype=np.float32)
-    c_en = np.array([e0, n0], dtype=np.float32) + along_m * fwd + right_m * right
-    hw, hd = width_m * 0.5, depth_m * 0.5
-    corners = [
-        c_en - hd * fwd - hw * right,
-        c_en + hd * fwd - hw * right,
-        c_en + hd * fwd + hw * right,
-        c_en - hd * fwd + hw * right,
-    ]
-    for i in range(4):
-        p0, p1 = corners[i], corners[(i + 1) % 4]
-        d = p1 - p0
-        seg_len = float(np.hypot(d[0], d[1]))
-        nx, ny = -d[1] / seg_len, d[0] / seg_len
-        m.walls.append({"p0": p0, "p1": p1, "h": height_m, "mid": 0.5 * (p0 + p1), "n2d": (nx, ny)})
-    m.wall_mids = np.asarray([w["mid"] for w in m.walls], dtype=np.float32)
-    return m

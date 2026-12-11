@@ -268,7 +268,7 @@
         <span class="pill">Zero LiDAR</span>
         <span class="pill">Zero Proprietary HD Maps</span>
         <span class="pill">Zero 3DGS Warping</span>
-        <span class="pill green">GIS Map-Editable 12-FPS HD</span>
+        <span class="pill green">Metric Real-World 12-FPS HD</span>
       </div>
     </div>
     <div style="flex:0.85; display:flex; flex-direction:column; gap:0.12in;">
@@ -311,8 +311,8 @@
         <span class="badge" style="background:#fee2e2;color:#b91c1c;">Pole 1 · Pure Generative Video Models (Atlas, Cosmos, Genie)</span>
         <ul>
           <li><strong>Spatial Hallucination:</strong> The moment camera covisibility drops (e.g., turning a corner or 180° turnback), they invent fake streets, fake buildings, and Escher-like layouts.</li>
-          <li><strong>No Metric Scale:</strong> Arbitrary monocular units (2×–4× scale drift) — unusable for robotics, navigation, or urban planning.</li>
-          <li><strong>Zero GIS Control:</strong> Cannot edit a real building or lane in a map and simulate the counterfactual outcome.</li>
+          <li><strong>No Metric Scale:</strong> Arbitrary monocular units (2×–4× scale drift) — unusable for robotics, navigation, or physical simulation.</li>
+          <li><strong>No Real-World Consistency:</strong> Cannot stay anchored to an actual city corridor across long-horizon or off-trajectory camera paths.</li>
         </ul>
       </div>
       <div class="card amber">
@@ -320,7 +320,7 @@
         <ul>
           <li><strong>Scanning Bottleneck:</strong> Requires dense per-site capture or costly proprietary AV mapping; fails zero-shot in unseen cities.</li>
           <li><strong>Brittle Sparse-View Warping:</strong> Explicit 3DGS degrades severely under wide baselines (Atlas Table 3: Views LPIPS <strong>0.188</strong> vs. 3DGS <strong>0.293</strong>).</li>
-          <li><strong>Static Geometry:</strong> Cannot freely generate dynamic traffic/weather or reflect vector GIS edits without manual 3D meshing.</li>
+          <li><strong>Static Geometry:</strong> Cannot freely generate dynamic traffic/weather or generalize across global road networks without re-scanning.</li>
         </ul>
       </div>
     </div>
@@ -332,7 +332,7 @@
             Just as <strong>RAG</strong> grounded LLMs in external knowledge to curb factual hallucinations, real-world video models need <strong>Dual-Memory Spatial Grounding</strong>:
           </p>
           <ul>
-            <li><strong>1. Symbolic Metric Prior (Open 3D GIS):</strong> Public OpenStreetMap &amp; CityGML LoD2 enforce global metric topology, zero-covisibility turns, and direct vector editability.</li>
+            <li><strong>1. Symbolic Metric Prior (Open 3D GIS):</strong> Public OpenStreetMap &amp; CityGML LoD2 enforce global metric topology, scale, and zero-covisibility structural grounding.</li>
             <li><strong>2. Static Episodic Visual Memory:</strong> Wide-baseline street views supply real facades &amp; street furniture, with transient vehicles/pedestrians masked out.</li>
             <li><strong>3. Implicit SE(3) Attention (ZeroRICE):</strong> Fuses exact 3D camera rays inside attention — beating brittle explicit 3DGS warping.</li>
           </ul>
@@ -361,7 +361,7 @@
         <th style="width:14%;">Metric &amp; Geo-Anchored</th>
         <th style="width:14%;">Zero-Shot Unseen City</th>
         <th style="width:14%;">Sparse Views &amp; Dynamic Video</th>
-        <th style="width:14%;">GIS Vector Map-Editable</th>
+        <th style="width:14%;">100% Open Data</th>
       </tr>
     </thead>
     <tbody>
@@ -371,7 +371,7 @@
         <td style="color:#b91c1c;font-weight:700;">No</td>
         <td>Visual prior only</td>
         <td style="color:#15803d;font-weight:700;">Yes (HD)</td>
-        <td style="color:#b91c1c;font-weight:700;">No</td>
+        <td style="color:#b91c1c;font-weight:700;">Closed</td>
       </tr>
       <tr>
         <td><strong>Niantic Spatial Vega</strong> <span style="font-size:9pt;color:#64748b;">(Dec 2026)</span></td>
@@ -379,7 +379,7 @@
         <td style="color:#15803d;font-weight:700;">Yes (scanned)</td>
         <td style="color:#b91c1c;font-weight:700;">No (scan req.)</td>
         <td style="color:#b91c1c;font-weight:700;">Static 3DGS</td>
-        <td style="color:#b91c1c;font-weight:700;">Manual mesh</td>
+        <td style="color:#b91c1c;font-weight:700;">Proprietary</td>
       </tr>
       <tr>
         <td><strong>AV World Simulators</strong> <span style="font-size:9pt;color:#64748b;">(MagicDrive, Vista)</span></td>
@@ -387,15 +387,15 @@
         <td style="color:#15803d;font-weight:700;">Yes (AV map)</td>
         <td style="color:#b91c1c;font-weight:700;">No (AV fleet)</td>
         <td style="color:#15803d;font-weight:700;">Yes</td>
-        <td>3D boxes only</td>
+        <td style="color:#b91c1c;font-weight:700;">AV HD maps</td>
       </tr>
       <tr class="highlight">
-        <td><strong>CartoWorld (Ours)</strong> <span style="font-size:9pt;color:#1d4ed8;">(100% Open Data)</span></td>
+        <td><strong>CartoWorld (Ours)</strong> <span style="font-size:9pt;color:#1d4ed8;">(TUM Research)</span></td>
         <td>Open 3D OSM/LoD2 + Static Visual Memory + ZeroRICE</td>
         <td style="color:#15803d;">Yes (WGS84/ENU)</td>
         <td style="color:#15803d;">Yes (Open Data)</td>
         <td style="color:#15803d;">Yes (12-FPS HD)</td>
-        <td style="color:#15803d;">Yes (Vector GIS)</td>
+        <td style="color:#15803d;">Yes (OSM/LoD2)</td>
       </tr>
     </tbody>
   </table>
@@ -404,7 +404,7 @@
     <div class="card blue">
       <span class="badge blue">For ML / ICML Reviewers</span>
       <h3>General Spatial-RAG Mechanism</h3>
-      <p>Parameter-efficient <strong>Zero-Init SE(3) adaptation</strong> (~15M params, zero Step-0 loss) + <strong>Decoupled Geometry/Memory CFG</strong> — a principled recipe to eliminate hallucination in any pretrained video DiT.</p>
+      <p>Parameter-efficient <strong>Zero-Init SE(3) adaptation</strong> (~15M params, zero Step-0 loss) + <strong>Decoupled Geometry/Memory CFG</strong> — a principled recipe to eliminate spatial hallucination in any pretrained video DiT.</p>
     </div>
     <div class="card green">
       <span class="badge green">For Vision / Robotics / AV</span>
@@ -412,9 +412,9 @@
       <p>Synthesizes metric counterfactual trajectories (+3.5 m lane shifts, turns, 180° turnbacks) in unseen cities from <strong>zero LiDAR</strong> and <strong>zero proprietary HD maps</strong> — resolving 3DGS vs. implicit memory at city scale.</p>
     </div>
     <div class="card amber">
-      <span class="badge amber">For Urban Planning &amp; Digital Twins</span>
-      <h3>Interactive GIS-to-Video</h3>
-      <p>Edit a building footprint or height directly in OpenStreetMap / CityGML LoD2 (demolish, infill, redesign a street) and instantly watch a photorealistic <strong>12-FPS street-level drive-through</strong> of the proposed change.</p>
+      <span class="badge amber">For Geospatial &amp; Cartography AI</span>
+      <h3>Open Global City Grounding</h3>
+      <p>Turns free, globally maintained public cartography (OpenStreetMap &amp; open CityGML LoD2) into a <strong>metric grounding substrate</strong> for foundation world models — unlocking zero-shot deployment worldwide.</p>
     </div>
   </div>
   <div class="footer"><span>Fake Worlds of World Models · CartoWorld Proposal</span><span>TUM Chair of Cartography &amp; Visual Analytics</span></div>
@@ -442,7 +442,7 @@
       <!-- Input 1: Open 3D Cartography -->
       <rect x="8" y="8" width="240" height="48" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.8"/>
       <text x="128" y="28" text-anchor="middle" font-size="13" font-weight="800" fill="#92400e">1. Symbolic Metric Prior</text>
-      <text x="128" y="45" text-anchor="middle" font-size="11" fill="#78350f">Open 3D OSM / LoD2 (+ GIS Edits)</text>
+      <text x="128" y="45" text-anchor="middle" font-size="11" fill="#78350f">Open 3D OSM / CityGML LoD2</text>
 
       <!-- Input 2: Static Visual Memory -->
       <rect x="8" y="64" width="240" height="48" rx="8" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.8"/>
@@ -486,7 +486,7 @@
       <text x="1039" y="71" text-anchor="middle" font-size="11" fill="#064e3b">• Zero Road/Building Hallucination</text>
       <text x="1039" y="90" text-anchor="middle" font-size="11" fill="#064e3b">• Metric Counterfactual Motion</text>
       <text x="1039" y="109" text-anchor="middle" font-size="11" fill="#064e3b">• Zero Ghost Traffic from Refs</text>
-      <text x="1039" y="128" text-anchor="middle" font-size="11" font-weight="800" fill="#047857">• Direct GIS Map Editing</text>
+      <text x="1039" y="128" text-anchor="middle" font-size="11" font-weight="800" fill="#047857">• Zero-Shot Unseen Cities</text>
     </svg>
   </div>
 
@@ -496,7 +496,7 @@
       <ul>
         <li><strong>Matching 3D VAE motion prior:</strong> Smooth 12-FPS video (&lt;0.6 m/frame) eliminates the horizontal smearing caused by compressing multi-meter crowdsourced photo jumps.</li>
         <li><strong>Clean Static/Dynamic factorization:</strong> SegFormer masks only dynamic cars/pedestrians (IDs 11–18) out of <em>reference memory</em> while keeping poles, lights, signs, trees, and target training traffic intact.</li>
-        <li><strong>20% Latent-Zero Region Dropout:</strong> Trains the model to obey local GIS building edits cleanly when edited pixels are masked in R<sub>1..K</sub>.</li>
+        <li><strong>20% Reference-Region Occlusion Dropout:</strong> Builds robustness when wide-baseline views are partially occluded, letting 3D cartography &amp; alternate views seamlessly fill gaps.</li>
       </ul>
     </div>
     <div class="card blue">
@@ -509,39 +509,35 @@
   <div class="footer"><span>Fake Worlds of World Models · CartoWorld Proposal</span><span>TUM Chair of Cartography &amp; Visual Analytics</span></div>
 </section>
 
-<!-- ==================== SLIDE 5: KILLER HERO — COUNTERFACTUALS & GIS MAP EDITING ==================== -->
+<!-- ==================== SLIDE 5: HERO — METRIC COUNTERFACTUAL CAMERA CONTROL ==================== -->
 <section class="slide">
   <div class="topbar">
-    <span class="tag">4. Hero Capability · Counterfactual Control &amp; GIS Map Editing (Held-Out Boston)</span>
+    <span class="tag">4. Hero Capability · Grounded Metric Counterfactual Trajectories (Held-Out Boston)</span>
     <span class="pagenum">05 / 10</span>
   </div>
-  <h2>One Model: Metric Lane Shifts, Smooth Turns &amp; Direct 3D GIS Building Insertion</h2>
+  <h2>Exact Metric Camera Control Without Hallucinating Fake Roads or Buildings</h2>
   <div class="grid2">
     <div class="col-wide">
       <div class="img-box" style="border-color:#0f172a;">
-        <img src="../assets/boston_counterfactuals_and_mapedit.jpg" alt="Boston Counterfactuals and GIS Map Edit" style="max-height:5.3in; width:auto; margin:0 auto;" />
+        <img src="../assets/boston_counterfactuals.jpg" alt="Boston Metric Counterfactual Camera Control" style="max-height:5.3in; width:auto; margin:0 auto;" />
       </div>
     </div>
-    <div class="col-narrow" style="gap:0.12in;">
+    <div class="col-narrow" style="gap:0.15in; justify-content:center;">
       <div class="card">
-        <span class="badge blue">Row 1 · Original Trajectory (0 I₀)</span>
-        <p>Synthesizes real held-out Boston Seaport Congress St from only 2 wide-baseline masked refs + pure Overpass 3D OSM.</p>
+        <span class="badge blue">Row 1 · Original Held-Out Trajectory (0 I₀)</span>
+        <p>Synthesizes real Boston Seaport Congress St from only 2 wide-baseline masked references + pure Overpass 3D OSM — zero target-frame copy shortcut, zero ghost traffic.</p>
       </div>
       <div class="card blue">
-        <span class="badge blue">Row 2 · +3.5 m Lane Shift (L1=15.2)</span>
-        <p>Moves the camera <strong>+3.5 meters</strong> into the right lane — yellow centerline shifts left, right brick facade looms closer, realistic white lane &amp; "BUS" marking emerge.</p>
-      </div>
-      <div class="card amber">
-        <span class="badge amber">Row 3 · +25° Right Turn (L1=25.9)</span>
-        <p>Executes a smooth 12-FPS camera sweep to the right while preserving consistent red-brick Seaport architecture and traffic lights.</p>
+        <span class="badge blue">Row 2 · Counterfactual +3.5 m Lane Shift (L1=15.2)</span>
+        <p>Translates the camera <strong>+3.5 meters right</strong> into the adjacent lane — the double-yellow centerline shifts cleanly left, the right brick facade looms closer, and realistic lane markings emerge.</p>
       </div>
       <div class="card green">
-        <span class="badge green">Row 4 · GIS Edit: Insert 28 m Building</span>
-        <p>Inserting a 28 m polygon into OSM + latent-zero mask makes CartoWorld <strong>construct a realistic Boston red-brick building in-place</strong> — impossible for Atlas or static 3DGS!</p>
+        <span class="badge green">Row 3 · Counterfactual +25° Right Turn (L1=25.9)</span>
+        <p>Executes a smooth 12-FPS camera sweep to the right while staying strictly locked to real Boston Seaport brick facades, arches, and street geometry — no hallucinated streets.</p>
       </div>
     </div>
   </div>
-  <div class="footer"><span>Fake Worlds of World Models · CartoWorld Proposal</span><span>Synchronized 2×2 H.264 Video in Repo: assets/videos/</span></div>
+  <div class="footer"><span>Fake Worlds of World Models · CartoWorld Proposal</span><span>Synchronized 3-Panel H.264 Video in Repo: assets/videos/</span></div>
 </section>
 
 <!-- ==================== SLIDE 6: QUANTITATIVE & 1:1 832x480 PROOF ==================== -->
@@ -673,9 +669,9 @@
         <td>Isolates exact gains on metric camera control (+3.5 m shift, +25° turn), ghost-car elimination, and counterfactual adherence.</td>
       </tr>
       <tr>
-        <td><strong>Table 4<br/>Zero-Shot &amp; GIS Edits</strong></td>
-        <td>Strictly unseen cities (KITTI-360, Munich LoD2, Zurich) + <strong>Demolish / Infill / Lane-Shift</strong></td>
-        <td>Evaluates open-data zero-shot generalization and GIS-edit compliance — capabilities absent from both Atlas and 3DGS.</td>
+        <td><strong>Table 4<br/>Zero-Shot &amp; Counterfactuals</strong></td>
+        <td>Strictly unseen cities (KITTI-360, Munich LoD2, Zurich) + <strong>+3.5 m Shifts / +25°–95° Turns / 180° TurnBack</strong></td>
+        <td>Proves zero-shot cross-city real-world grounding and metric counterfactual trajectory fidelity without LiDAR or proprietary HD maps.</td>
       </tr>
     </tbody>
   </table>
@@ -685,8 +681,8 @@
       <p><strong>nuScenes</strong> (Boston + Singapore + open Boston BPDA 3D LoD2) + <strong>KITTI-360</strong> (Karlsruhe + open Baden-Württemberg LoD2) + <strong>Munich Bavaria LoD2 &amp; Zero-Shot Zurich</strong> — 100% reproducible, zero proprietary AV maps.</p>
     </div>
     <div class="card green">
-      <h3>Standardized Evaluation Suite</h3>
-      <p><strong>Place Grounding:</strong> DINOv2 Geo R@1/R@5 · <strong>Structure:</strong> SegFormer static mIoU · <strong>Video Quality:</strong> FVD, LPIPS, PSNR, Motion · <strong>Camera &amp; Edit Accuracy:</strong> VGGT pose error &amp; GIS mask-edit fidelity.</p>
+      <h3>Standardized Grounding Evaluation Suite</h3>
+      <p><strong>Place Grounding:</strong> DINOv2 Geo R@1/R@5 · <strong>Structure:</strong> SegFormer static mIoU · <strong>Video Quality:</strong> FVD, LPIPS, PSNR, Motion · <strong>Metric Camera Accuracy:</strong> VGGT / DUSt3R pose error.</p>
     </div>
   </div>
   <div class="footer"><span>Fake Worlds of World Models · CartoWorld Proposal</span><span>TUM Chair of Cartography &amp; Visual Analytics</span></div>
@@ -715,7 +711,7 @@
         <ul>
           <li><strong>Dec 2026 (Weeks 1–3):</strong> Integrate explicit <code>mask=1</code>, dual-tier LoD2+OSM map jitter, and KITTI-360 + Boston BPDA 3D loaders.</li>
           <li><strong>Jan 2027 (Weeks 4–6):</strong> Run full 4-table controlled ablations → <strong>ICML 2027</strong> decision gate (late Jan).</li>
-          <li><strong>Feb–Mar 2027 (Weeks 7–12):</strong> Polish HD supplementary reel, open-source <em>GeoWorld-Bench</em>, and submit flagship paper to <strong>ICCV 2027</strong>.</li>
+          <li><strong>Feb–Mar 2027 (Weeks 7–12):</strong> Polish HD counterfactual supplementary reel, open-source <em>GeoWorld-Bench</em>, and submit flagship paper to <strong>ICCV 2027</strong>.</li>
         </ul>
       </div>
     </div>
@@ -725,8 +721,8 @@
         <ul>
           <li><strong>Track A · Distributed Scaling &amp; Backbones:</strong> Multi-GPU DDP training + optional scaling to Wan2.1-14B or 2D-VAE architectures (zero temporal pooling).</li>
           <li><strong>Track B · Open 3D Cartography (LoD2):</strong> CityGML LoD2 integration (Bavaria, Boston BPDA, Berlin, Japan PLATEAU) &amp; uncertainty-aware map conditioning.</li>
-          <li><strong>Track C · Grounding Benchmark &amp; Baselines:</strong> 3DGS-warped &amp; Atlas-style baselines, FVD / VGGT pose accuracy, and GIS map-edit evaluation metrics.</li>
-          <li><strong>Track D · Real-Time Interactive Demo:</strong> 4–8 step consistency / DMD distillation for live GIS-to-video urban digital twins.</li>
+          <li><strong>Track C · Grounding Benchmark &amp; Baselines:</strong> 3DGS-warped &amp; Atlas-style baselines, FVD / VGGT pose accuracy, and multi-city place-grounding metrics.</li>
+          <li><strong>Track D · Real-Time Interactive Navigation:</strong> 4–8 step consistency / DMD distillation for live metric real-world exploration.</li>
         </ul>
       </div>
       <div style="background:rgba(56,189,248,0.16); border:1.5px solid rgba(56,189,248,0.55); border-radius:10px; padding:0.14in 0.18in;">

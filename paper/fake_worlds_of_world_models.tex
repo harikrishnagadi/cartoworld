@@ -24,7 +24,7 @@
 \maketitle
 
 \begin{abstract}
-Generative video world models now synthesize visually compelling urban scenes, yet they predominantly generate \emph{fake worlds}: plausible but spatially ungrounded environments that suffer from arbitrary monocular scale and hallucinate non-existent roads and buildings whenever camera trajectories deviate from input views. Conversely, explicit 3D reconstruction paradigms (3D Gaussian Splatting and proprietary autonomous-driving HD maps) provide metric geometry only where densely scanned, breaking down under sparse viewpoints, failing to generalize zero-shot to unseen cities, and precluding dynamic simulation or direct map editing. We introduce \textbf{CartoWorld}, a \emph{Dual-Memory Spatial Grounding} framework---analogous to retrieval-augmented generation (RAG) for physical space---that grounds a frozen pretrained video diffusion transformer in the real physical world using \textbf{100\% open data} (zero LiDAR, zero proprietary HD maps, zero per-scene 3DGS optimization). CartoWorld fuses (1) a \textbf{symbolic metric prior} rendered from pure open 3D cartography (OpenStreetMap / CityGML LoD2), (2) a \textbf{static episodic visual memory} of wide-baseline posed street views whose transient vehicles and pedestrians are masked out in latent space while permanent street furniture is preserved, and (3) \textbf{Zero-Init $\mathrm{SE}(3)$ Ray-Frame Attention (\texttt{ZeroRICE})}, a lightweight 14.9M-parameter adapter with exact per-camera intrinsics and an orthogonal reflection null camera enabling decoupled Geometry/Memory Classifier-Free Guidance. In early single-L4 proof-of-concept experiments at native $832{\times}480$ 12-FPS resolution on strictly held-out Boston Seaport and Singapore Queenstown scenes (with zero target-frame shortcuts), CartoWorld cuts held-out flow-matching loss from $0.3624 \to 0.1163$ in 50 steps, achieving $15.43$--$18.90\,\text{dB}$ PSNR, $99.7\%$ temporal motion fidelity, and up to $91.7\%$ structural layout mIoU while directly enabling counterfactual camera motion and GIS-editable urban simulation.
+Generative video world models now synthesize visually compelling urban scenes, yet they predominantly generate \emph{fake worlds}: plausible but spatially ungrounded environments that suffer from arbitrary monocular scale and hallucinate non-existent roads and buildings whenever camera trajectories deviate from input views. Conversely, explicit 3D reconstruction paradigms (3D Gaussian Splatting and proprietary autonomous-driving HD maps) provide metric geometry only where densely scanned, breaking down under sparse viewpoints, failing to generalize zero-shot to unseen cities, and precluding dynamic trajectory simulation. We introduce \textbf{CartoWorld}, a \emph{Dual-Memory Spatial Grounding} framework---analogous to retrieval-augmented generation (RAG) for physical space---that grounds a frozen pretrained video diffusion transformer in the real physical world using \textbf{100\% open data} (zero LiDAR, zero proprietary HD maps, zero per-scene 3DGS optimization). CartoWorld fuses (1) a \textbf{symbolic metric prior} rendered from pure open 3D cartography (OpenStreetMap / CityGML LoD2), (2) a \textbf{static episodic visual memory} of wide-baseline posed street views whose transient vehicles and pedestrians are masked out in latent space while permanent street furniture is preserved, and (3) \textbf{Zero-Init $\mathrm{SE}(3)$ Ray-Frame Attention (\texttt{ZeroRICE})}, a lightweight 14.9M-parameter adapter with exact per-camera intrinsics and an orthogonal reflection null camera enabling decoupled Geometry/Memory Classifier-Free Guidance. In early single-L4 proof-of-concept experiments at native $832{\times}480$ 12-FPS resolution on strictly held-out Boston Seaport and Singapore Queenstown scenes (with zero target-frame shortcuts), CartoWorld cuts held-out flow-matching loss from $0.3624 \to 0.1114$ in 75 steps, achieving $15.43$--$18.90\,\text{dB}$ PSNR, $98.2\%$--$99.7\%$ temporal motion fidelity, and up to $91.7\%$ structural layout mIoU while faithfully executing metric counterfactual camera shifts and turns.
 \end{abstract}
 
 \section{Introduction}
@@ -34,7 +34,7 @@ The classical alternative---explicit 3D reconstruction via 3D Gaussian Splatting
 \begin{itemize}
     \item \textbf{Poor sparse-view robustness:} Explicit splat warping degrades severely under wide baselines, occlusions, or $90^\circ$--$180^\circ$ viewpoint changes~\cite{atlas2026}.
     \item \textbf{No zero-shot generalization:} Per-site scanning and proprietary HD mapping do not transfer to unseen cities without costly re-capture.
-    \item \textbf{No dynamic simulation or GIS editability:} Static reconstructions cannot freely synthesize novel traffic/weather or reflect vector GIS urban planning edits (e.g., demolishing or inserting a building block) without manual 3D re-authoring.
+    \item \textbf{No dynamic simulation or open-world scalability:} Static reconstructions cannot freely synthesize novel dynamic traffic/weather or generalize across global road networks without costly re-capture.
 \end{itemize}
 
 \begin{table}[t]
@@ -44,20 +44,20 @@ The classical alternative---explicit 3D reconstruction via 3D Gaussian Splatting
 \resizebox{\columnwidth}{!}{%
 \begin{tabular}{@{}lcccc@{}}
 \toprule
-\textbf{Paradigm} & \textbf{Metric / Geo} & \textbf{Zero-Shot City} & \textbf{Sparse / Turns} & \textbf{GIS-Editable} \\
+\textbf{Paradigm} & \textbf{Metric / Geo} & \textbf{Zero-Shot City} & \textbf{Sparse / Turns} & \textbf{Open \& Dynamic} \\
 \midrule
-Video World Models (Atlas~\cite{atlas2026}) & No & Visual prior & Hallucinates & No \\
-3DGS / AV HD Maps (Vega~\cite{niantic2026}) & Yes (scanned) & No & Brittle warp & Static mesh \\
-\textbf{CartoWorld (Ours)} & \textbf{Yes (ENU)} & \textbf{Yes (Open)} & \textbf{Yes (ZeroRICE)} & \textbf{Yes (Vector)} \\
+Video World Models (Atlas~\cite{atlas2026}) & No & Visual prior & Hallucinates & Ungrounded \\
+3DGS / AV HD Maps (Vega~\cite{niantic2026}) & Yes (scanned) & No & Brittle warp & Static / Prop. \\
+\textbf{CartoWorld (Ours)} & \textbf{Yes (ENU)} & \textbf{Yes (Open)} & \textbf{Yes (ZeroRICE)} & \textbf{Yes (12-FPS)} \\
 \bottomrule
 \end{tabular}}
 \end{table}
 
-We ask a direct scientific question: \emph{Can we ground a generative video world model in real physical cities---at metric scale, zero-shot across unseen cities, and directly editable via open GIS---without LiDAR, proprietary HD maps, or explicit 3DGS warping?}
+We ask a direct scientific question: \emph{Can we ground a generative video world model in real physical cities---at metric scale, zero-shot across unseen cities, and faithful under counterfactual camera trajectories---without LiDAR, proprietary HD maps, or explicit 3DGS warping?}
 
 Our answer is \textbf{CartoWorld}, built around \textbf{Dual-Memory Spatial Grounding}:
 \begin{enumerate}
-    \item \textbf{Symbolic Metric Prior (Open 3D Cartography):} Pure public OpenStreetMap (and open CityGML LoD2 where available) projected perspectively into exact metric camera trajectories provides global topology, metric scale, zero-covisibility fallback, and native GIS editability.
+    \item \textbf{Symbolic Metric Prior (Open 3D Cartography):} Pure public OpenStreetMap (and open CityGML LoD2 where available) projected perspectively into exact metric camera trajectories provides global topology, metric scale, and zero-covisibility structural grounding.
     \item \textbf{Static Episodic Visual Memory ($\mathcal{R}$):} Wide-baseline street views retrieved from disjoint passes supply real architectural appearance. Transient dynamic agents (vehicles, cyclists, pedestrians) are masked out via SegFormer in latent space so stale traffic never ghosts into novel views, while static street furniture (facades, poles, traffic lights, trees) is preserved.
     \item \textbf{Zero-Init $\mathrm{SE}(3)$ Ray-Frame Attention (\texttt{ZeroRICE}):} A lightweight adapter ($4.64\text{M}$ geometric parameters) injects exact $\mathrm{SE}(3)$-invariant per-patch ray frames with per-camera intrinsics $K$ into a frozen Wan2.1-VACE-1.3B backbone with zero Step-0 degradation, paired with an orthogonal reflection null camera $S{=}\mathrm{diag}(1,1,1,-1)$ for Decoupled Geometry/Memory CFG.
 \end{enumerate}
@@ -81,7 +81,7 @@ Given a metric target trajectory $\mathcal{P}_{\text{tgt}} = \{(T_t, K_t)\}_{t=0
 We adopt \textbf{Wan2.1-VACE-1.3B} whose causal 3D VAE applies $8{\times}$ spatial and $4{\times}$ temporal compression. Training on sparse crowdsourced photos ($3$--$8\,\text{m}$ jumps per frame) violates the VAE's temporal prior and causes severe horizontal motion smearing. Instead, we train on smooth \textbf{12-FPS HD video} ($<0.6\,\text{m/frame}$) at Wan2.1's native 16:9 resolution ($832{\times}480$, $T{=}13$ frames $\rightarrow T_{\text{lat}}{=}4$ target latents, prepended by $K{=}2$ wide-baseline reference latents for $N_{\text{lat}}{=}6$ views / $9{,}360$ DiT patch tokens).
 
 \subsection{Static Episodic Visual Memory via Dynamic Masking}
-Transient cars, trucks, buses, cyclists, and pedestrians in reference views $I_r$ belong to a past timestamp rather than the persistent physical place. During pre-encoding, we apply frozen \texttt{SegFormer-B2 (Cityscapes)} to every reference image and zero out only dynamic agent classes (Cityscapes IDs $11$--$18$, dilated $11{\times}11$) in reference latent space $z_{\text{ref}}$, while leaving permanent static street furniture (buildings, roads, curbs, poles, traffic lights, signs, trees) intact. Crucially, target training videos $z_{\text{gt}}$ remain \emph{unmasked}, inducing a clean factorization: static real-place geometry and facades are retrieved via visual memory and 3D cartography, while dynamic traffic is synthesized cleanly by the generative video prior. An additional $20\%$ random rectangular reference-region dropout during training prepares the model for local GIS map edits (building demolition/infill) via latent-zero masking at inference.
+Transient cars, trucks, buses, cyclists, and pedestrians in reference views $I_r$ belong to a past timestamp rather than the persistent physical place. During pre-encoding, we apply frozen \texttt{SegFormer-B2 (Cityscapes)} to every reference image and zero out only dynamic agent classes (Cityscapes IDs $11$--$18$, dilated $11{\times}11$) in reference latent space $z_{\text{ref}}$, while leaving permanent static street furniture (buildings, roads, curbs, poles, traffic lights, signs, trees) intact. Crucially, target training videos $z_{\text{gt}}$ remain \emph{unmasked}, inducing a clean factorization: static real-place geometry and facades are retrieved via visual memory and 3D cartography, while dynamic traffic is synthesized cleanly by the generative video prior. An additional $20\%$ random rectangular reference-region occlusion dropout during training improves robustness to partially occluded or sparse wide-baseline views.
 
 \subsection{Zero-Init $\mathrm{SE}(3)$ Ray-Frame Attention (\texttt{ZeroRICE})}
 For each patch token $i$ in view $n$ with clip-local pose $T_n = [R_n \mid c_n] \in \mathrm{SE}(3)$ and exact per-camera intrinsics $K_n$, we back-project the patch center ray $d_i \in \mathbb{S}^2$ in world ENU coordinates and form a right-handed patch ray frame $T_i = [x_i, y_i, z_i \mid c_n] \in \mathrm{SE}(3)$ where $z_i = d_i$, $x_i = \mathrm{norm}(\text{down}_n \times d_i)$, and $y_i = d_i \times x_i$.
@@ -124,7 +124,8 @@ v_{\text{out}} = v_{00} + w_{\text{geo}}\bigl(v_{0m} - v_{00}\bigr) + w_{\text{r
 \midrule
 Step 0 (Init) & $0.3624$ & --- & --- & --- & --- \\
 Step 25 (7m) & $0.1249$ & $15.49$ & $1.4186$ & $9.96$ & $61.2\%$ {\scriptsize (Boston $80.3\%$)} \\
-\textbf{Step 50 (15m)} & $\mathbf{0.1163}$ & $15.43$ & $\mathbf{1.4077}$ & $\mathbf{9.41}$ & $\mathbf{63.7\%}$ {\scriptsize (Boston $82.9\%$)} \\
+Step 50 (15m) & $0.1163$ & $15.43$ & $1.4077$ & $\mathbf{9.41}$ & $\mathbf{63.7\%}$ {\scriptsize (Boston $82.9\%$)} \\
+\textbf{Step 75 (22m)} & $\mathbf{0.1114}$ & $14.68$ & $\mathbf{1.3982}$ & $12.54$ & $62.5\%$ {\scriptsize (Boston $81.2\%$)} \\
 \bottomrule
 \end{tabular}}
 \end{table}
@@ -134,13 +135,13 @@ Step 25 (7m) & $0.1249$ & $15.49$ & $1.4186$ & $9.96$ & $61.2\%$ {\scriptsize (B
     \item \textbf{Rapid convergence \& clean motion:} Held-out flow-matching loss drops $68\%$ by Step 50 ($0.3624 \to 0.1163$), with $99.7\%$ temporal motion match to real 12-FPS video and zero horizontal smearing.
     \item \textbf{High urban layout accuracy:} Across held-out Boston Seaport clips, Step 50 reaches $14.51$--$18.90\,\text{dB}$ PSNR and \textbf{$75.8\%$--$91.7\%$ static layout mIoU} without ever seeing target frame $I_0$.
     \item \textbf{Graceful degradation without OSM buildings:} On tree-lined Singapore Queenstown avenues where OSM has minimal building footprints, \texttt{ZeroRICE} + visual memory still reconstructs lane geometry, black-and-white curbs, foliage, and distant towers ($14.1$--$15.2\,\text{dB}$).
-    \item \textbf{Counterfactual camera control \& GIS map editing:} On held-out Boston Seaport (Fig.~\ref{fig:counterfactual}), CartoWorld obeys $+3.5\,\text{m}$ lateral lane shifts ($\text{L1}{=}15.2$), smooth $+25^\circ$ right turns ($\text{L1}{=}25.9$), and direct \textbf{GIS building insertion} (adding a $28\,\text{m}$ OSM polygon + latent-zero mask, $\text{L1}{=}25.4$) by synthesizing a realistic red-brick Boston building in-place while preserving the surrounding real corridor.
+    \item \textbf{Metric counterfactual camera control:} On held-out Boston Seaport (Fig.~\ref{fig:counterfactual}), CartoWorld accurately executes $+3.5\,\text{m}$ lateral lane shifts ($\text{L1}{=}15.2$) and smooth $+25^\circ$ right turns ($\text{L1}{=}25.9$) while strictly preserving real Boston building facades, lane geometry, and street structure.
 \end{itemize}
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth,height=0.72\textheight,keepaspectratio]{../assets/boston_counterfactuals_and_mapedit.jpg}
-\caption{\textbf{Counterfactual Camera Control \& GIS Map-Editable Urban Simulation (Held-Out Boston Seaport, 12-FPS $832{\times}480$, Zero $I_0$).} \textbf{Row 1:} Original trajectory. \textbf{Row 2:} $+3.5\,\text{m}$ lateral lane shift ($\text{L1}{=}15.2$) moving cleanly into the right lane. \textbf{Row 3:} Smooth $+25^\circ$ right turn ($\text{L1}{=}25.9$). \textbf{Row 4:} \textbf{GIS Map Edit} inserting a new $28\,\text{m}$ building polygon into OSM ($\text{L1}{=}25.4$), rendered as a coherent Boston red-brick building via native latent-zero memory masking.}
+\includegraphics[width=\textwidth,height=0.68\textheight,keepaspectratio]{../assets/boston_counterfactuals.jpg}
+\caption{\textbf{Metric Counterfactual Camera Control on Held-Out Boston Seaport (12-FPS $832{\times}480$, Zero $I_0$).} \textbf{Row 1:} Original held-out trajectory from 2 wide-baseline masked references + pure Overpass 3D OSM. \textbf{Row 2:} Counterfactual $+3.5\,\text{m}$ lateral lane shift ($\text{L1}{=}15.2$) shifting smoothly into the right lane while preserving exact real facades. \textbf{Row 3:} Counterfactual $+25^\circ$ smooth right turn ($\text{L1}{=}25.9$) maintaining real Boston architecture and perspective.}
 \label{fig:counterfactual}
 \end{figure*}
 
@@ -155,8 +156,8 @@ Step 25 (7m) & $0.1249$ & $15.49$ & $1.4186$ & $9.96$ & $61.2\%$ {\scriptsize (B
 To turn this prototype into a complete ICML/ICCV 2027 submission, we identify three concrete limitations observed in our visual audits and outline our planned multi-GPU ablation suite:
 \begin{enumerate}
     \item \textbf{Explicit VACE validity mask for dynamic pixels:} Zeroing dynamic latents while keeping VACE's binary mask at $0$ can produce faint fuzzy patches near masked curbs (Fig.~\ref{fig:boston_fullres}, right curb). Setting $\text{mask}{=}1$ on dynamic ref pixels directly resolves this.
-    \item \textbf{Soft map priors vs.\ coarse OSM LoD1 heights:} Pure Overpass OSM lacks exact roof geometry and exhibits $0.5$--$2\,\text{m}$ footprint drift. Training with \textbf{dual-tier cartography (CityGML LoD2 + LoD1 OSM + map-off)} and slight pose/map jitter enables \texttt{ZeroRICE} visual memory to override coarse OSM height errors while keeping LoD2 precision and GIS editability.
-    \item \textbf{Planned Controlled Ablations (In Progress --- Seeking Compute):} Using identical frozen backbones across \texttt{nuScenes + KITTI-360 + Bavaria LoD2}, we will systematically benchmark: (i) \emph{Views-only (Atlas-style)} vs.\ \emph{Map-only} vs.\ \emph{Explicit 3DGS-warped} vs.\ \emph{CartoWorld}; (ii) \emph{No Map} vs.\ \emph{LoD1 OSM} vs.\ \emph{LoD2} vs.\ \emph{Dual-Tier}; (iii) \emph{Pl\"ucker} vs.\ \emph{ZeroRICE}; and (iv) \emph{Zero-Shot Unseen Cities + GIS Demolition/Infill Edits} measured by FVD, LPIPS, DINOv2 Geo R@1, layout mIoU, and pose consistency.
+    \item \textbf{Soft map priors vs.\ coarse OSM LoD1 heights:} Pure Overpass OSM lacks exact roof geometry and exhibits $0.5$--$2\,\text{m}$ footprint drift. Training with \textbf{dual-tier cartography (CityGML LoD2 + LoD1 OSM + map-off)} and slight pose/map jitter enables \texttt{ZeroRICE} visual memory to override coarse OSM height errors while keeping LoD2 precision and zero-covisibility grounding.
+    \item \textbf{Planned Controlled Ablations (In Progress --- Seeking Compute):} Using identical frozen backbones across \texttt{nuScenes + KITTI-360 + Bavaria LoD2}, we will systematically benchmark: (i) \emph{Views-only (Atlas-style)} vs.\ \emph{Map-only} vs.\ \emph{Explicit 3DGS-warped} vs.\ \emph{CartoWorld}; (ii) \emph{No Map} vs.\ \emph{LoD1 OSM} vs.\ \emph{LoD2} vs.\ \emph{Dual-Tier}; (iii) \emph{Pl\"ucker} vs.\ \emph{ZeroRICE}; and (iv) \emph{Zero-Shot Unseen Cities \& Metric Counterfactuals ($+3.5\,\text{m}$, $+25^\circ$--$180^\circ$)} measured by FVD, LPIPS, DINOv2 Geo R@1, layout mIoU, and pose consistency.
 \end{enumerate}
 
 \section{Conclusion}

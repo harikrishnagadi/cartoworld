@@ -96,8 +96,14 @@ class DistributedControlNetSWM(nn.Module):
         nn.init.zeros_(self.proxy_patchify.bias)
         self.proxy_norm = nn.LayerNorm(hidden_dim)
 
-        # Clone pre-trained SWM DiT blocks at distributed depths!
-        self.ctrl_blocks = nn.ModuleList([copy.deepcopy(swm_blocks[bi]) for bi in self.ctrl_blocks_idx])
+        # Clone pre-trained SWM DiT blocks at distributed depths (unwrap any activation-checkpoint wrapper)!
+        def _unwrap(m):
+            for attr in ("_checkpoint_wrapped_module", "_fsdp_wrapped_module", "module"):
+                inner = getattr(m, attr, None)
+                if isinstance(inner, nn.Module):
+                    return _unwrap(inner)
+            return m
+        self.ctrl_blocks = nn.ModuleList([copy.deepcopy(_unwrap(swm_blocks[bi])) for bi in self.ctrl_blocks_idx])
         for blk in self.ctrl_blocks:
             blk.requires_grad_(True)
 
@@ -120,6 +126,7 @@ class DistributedControlNetSWM(nn.Module):
         proxy_tok: torch.Tensor,   # [B, 20, 44, 80, D]
         rest_args: tuple,
         rest_kwargs: dict,
+        x_key: Optional[str] = None,
     ) -> Tuple[torch.Tensor, torch.Tensor]:
         """Runs cloned DiT block k and returns (h_ctrl_next, zero_proj_residual_for_main)."""
         dev_type = "cuda" if x_in.is_cuda else "cpu"
@@ -134,12 +141,20 @@ class DistributedControlNetSWM(nn.Module):
                 h_in = torch.cat([h_ctrl_prev[:, :T_MAIN] + 0.1 * x_in[:, :T_MAIN].detach(), x_in[:, T_MAIN:].detach()], dim=1)
 
             blk = self.ctrl_blocks[k]
+
+            def _call(h_t):
+                if x_key is None:
+                    return blk(h_t, *rest_args, **rest_kwargs)
+                kw = dict(rest_kwargs)
+                kw[x_key] = h_t
+                return blk(*rest_args, **kw)
+
             if self.training and torch.is_grad_enabled():
                 def _run(h_t):
-                    return blk(h_t, *rest_args, **rest_kwargs)
+                    return _call(h_t)
                 h_out = torch.utils.checkpoint.checkpoint(_run, h_in, use_reentrant=False)
             else:
-                h_out = blk(h_in, *rest_args, **rest_kwargs)
+                h_out = _call(h_in)
 
             res = self.zero_projs[k](h_out[:, :T_MAIN].to(self.zero_projs[k].weight.dtype))
         return h_out, res.to(x_in.dtype)
@@ -315,9 +330,22 @@ class DistributedBEVRayAttn(nn.Module):
         return blk(x_main, bev_kv, pe_h, geom_bias_in, spatial_gate)
 
 
-def dual_cfg_combine(v_uncond: torch.Tensor, v_text: torch.Tensor, v_both: torch.Tensor, s_text: float, s_map: float) -> torch.Tensor:
-    """True Dual Classifier-Free Guidance (NO map cancellation!): separates text guidance from map/BEV guidance."""
-    return v_uncond + float(s_text) * (v_text - v_uncond) + float(s_map) * (v_both - v_text)
+def dual_cfg_combine(
+    v_uncond: torch.Tensor,
+    v_text: torch.Tensor,
+    v_both: torch.Tensor,
+    s_text: float,
+    s_map: float,
+    cfg_rescale: float = 0.65,
+) -> torch.Tensor:
+    """True Dual CFG (NO map cancellation!) with Lin et al. std-rescaling to prevent exposure crush."""
+    v_cfg = v_uncond + float(s_text) * (v_text - v_uncond) + float(s_map) * (v_both - v_text)
+    if cfg_rescale <= 0.0:
+        return v_cfg
+    std_ref = v_both.std(dim=(1, 2, 3, 4), keepdim=True)
+    std_cfg = v_cfg.std(dim=(1, 2, 3, 4), keepdim=True).clamp(min=1e-6)
+    v_res = v_cfg * (std_ref / std_cfg)
+    return float(cfg_rescale) * v_res + (1.0 - float(cfg_rescale)) * v_cfg
 
 
 def move_module(mod, device: str, _depth: int = 0):
@@ -420,6 +448,7 @@ def main():
     ap.add_argument("--p-drop-map", type=float, default=0.10)
     ap.add_argument("--s-text", type=float, default=7.0)
     ap.add_argument("--s-map", type=float, default=2.5)
+    ap.add_argument("--cfg-rescale", type=float, default=0.65)
     ap.add_argument("--bev-dim", type=int, default=384)
     ap.add_argument("--bev-heads", type=int, default=6)
     ap.add_argument("--sac-mode", type=str, default="block_wise")
@@ -584,19 +613,34 @@ def main():
 
     if args.arch == "opt_a":
         ctrl_net = DistributedControlNetSWM(model.net.blocks, ctrl_blocks_idx=ctrl_idx, latent_ch=16, hidden_dim=2048).cuda()
-        # Keep cloned DiT blocks in bf16 for VRAM safety, zero_projs & patchify in fp32
-        ctrl_net.ctrl_blocks.to(dtype=torch.bfloat16)
+        # fp32 master weights for cloned blocks on >=60GB GPUs (bf16 params silently drop lr=1e-4 updates);
+        # bf16 fallback only on 40GB cards. Compute always runs under bf16 autocast.
+        big_gpu = torch.cuda.get_device_properties(0).total_memory >= 60e9
+        ctrl_net.ctrl_blocks.to(dtype=torch.float32 if big_gpu else torch.bfloat16)
         ctrl_net.proxy_patchify.float()
         ctrl_net.proxy_norm.float()
         ctrl_net.zero_projs.float()
+        print(f"[OPT_A] ctrl_blocks dtype = {'fp32' if big_gpu else 'bf16'}", flush=True)
+
+        _x_keys = ("x_B_T_H_W_D", "x", "hidden_states", "x_B_L_D")
 
         def _make_pre_hook_a(bi: int):
             k = ctrl_net.block_to_k[bi]
             def pre_hook(mod, b_args, b_kwargs):
                 if not active["enabled"] or active["proxy_tok"] is None:
                     return
-                x_in = b_args[0]
-                h_out, res = ctrl_net.run_stage(k, x_in, active["h_ctrl"], active["proxy_tok"], b_args[1:], b_kwargs)
+                # Cache per forward pass: if the hook re-fires during activation recompute, reuse the
+                # exact residual from the original forward (keeps the control cascade order correct).
+                if bi in active["pending_res"]:
+                    return
+                if len(b_args) > 0:
+                    x_in, rest_args, rest_kwargs, x_key = b_args[0], b_args[1:], b_kwargs, None
+                else:
+                    x_key = next((kk for kk in _x_keys if kk in b_kwargs), None)
+                    if x_key is None:
+                        x_key = next(kk for kk, vv in b_kwargs.items() if torch.is_tensor(vv) and vv.dim() == 5)
+                    x_in, rest_args, rest_kwargs = b_kwargs[x_key], (), b_kwargs
+                h_out, res = ctrl_net.run_stage(k, x_in, active["h_ctrl"], active["proxy_tok"], rest_args, rest_kwargs, x_key=x_key)
                 active["h_ctrl"] = h_out
                 active["pending_res"][bi] = res
             return pre_hook
@@ -605,7 +649,7 @@ def main():
             def post_hook(mod, b_args, out):
                 if not active["enabled"] or bi not in active["pending_res"]:
                     return out
-                res = active["pending_res"].pop(bi)
+                res = active["pending_res"][bi]
                 sg = active["spatial_gate"].to(out.dtype)
                 main_h = out[:, :T_MAIN] + res.to(out.dtype) * sg
                 return torch.cat([main_h, out[:, T_MAIN:]], dim=1)
@@ -817,9 +861,11 @@ def main():
                 gt_lat = d["gt_lat"].unsqueeze(0).cuda().float()
                 wm = d["warp_mask"].unsqueeze(0).cuda().float()
 
-                # Grounding Fix #1 & #2: 45% I_0 dropout | 10% Map dropout (when I_0 kept)
+                # Grounding Fix #1: 45% I_0 dropout; base DiT is frozen, so always keep use_map=True
+                # during training (avoids wasted ~10% skip-backward steps; inference Dual-CFG still
+                # disables the adapter cleanly via clear_active() for v_uncond / v_text).
                 drop_i0 = bool(rng.random() < args.p_drop_i0)
-                use_map = True if drop_i0 else bool(rng.random() >= args.p_drop_map)
+                use_map = True
                 kw = build_net_kwargs(d, prompts_emb[c["tag"]], drop_i0=drop_i0)
 
                 # Full noise schedule (Fix #4: NO sigma < 0.35 shutoff! Logit-normal / uniform across [0.02..0.98])
@@ -841,7 +887,11 @@ def main():
                     w_spatial = 1.0 + 2.5 * (1.0 - wm[:, :, 1:]).clamp(0.0, 1.0)
                     loss = (((v_pred[:, :, 1:] - v_tgt[:, :, 1:]) ** 2) * w_spatial).mean() / args.grad_accum
 
-                loss.backward()
+                # frozen base + map dropped => nothing trainable in the graph; gradient is zero, skip
+                if loss.requires_grad:
+                    loss.backward()
+                else:
+                    print(f"  [skip-backward] step={step} drop_i0={drop_i0} use_map={use_map}", flush=True)
                 step_l += float(loss.item())
                 clear_active()
 
@@ -954,7 +1004,7 @@ def main():
                 active["bev_kv"], active["pe_h"], active["geom_bias_in"] = b_kv, b_peh, b_gbi
                 with torch.amp.autocast("cuda", dtype=torch.bfloat16):
                     v_both = model.net(x_B_C_T_H_W=lat.to(torch.bfloat16), timesteps_B_T=t_bt, **kw_pos).float()
-                v_cfg = dual_cfg_combine(v_uncond, v_text, v_both, s_text=args.s_text, s_map=s_map)
+                v_cfg = dual_cfg_combine(v_uncond, v_text, v_both, s_text=args.s_text, s_map=s_map, cfg_rescale=args.cfg_rescale)
             else:
                 v_cfg = v_uncond + args.s_text * (v_text - v_uncond)
 

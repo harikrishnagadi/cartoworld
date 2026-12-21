@@ -33,18 +33,22 @@ assert "la_mask_0 = torch.zeros" in src, "la_mask must be 0!"
 assert "sigma_gate" not in src, "v3 must NOT have low-sigma shutoff!"
 assert "dual_cfg_combine(" in src, "v3 must use true Dual-CFG!"
 assert '"opt": opt.state_dict()' in src and '"lr_sched": lr_sched.state_dict()' in src
-assert "p_drop_i0" in src and "p_drop_map" in src
+assert "p_drop_i0" in src and "p-drop-map" in src
 print("  PASS all static grounding invariants!")
 
 print("\n=== [Stage 3] Real PyTorch CPU forward/backward tests (Option A & Option B) ===")
 import train_v3_ab as v3
 
-v_u, v_t, v_b = torch.randn(1, 4, 2, 2), torch.randn(1, 4, 2, 2), torch.randn(1, 4, 2, 2)
-c0 = v3.dual_cfg_combine(v_u, v_t, v_b, s_text=7.0, s_map=0.0)
+v_u, v_t, v_b = torch.randn(1, 4, 2, 2, 2), torch.randn(1, 4, 2, 2, 2), torch.randn(1, 4, 2, 2, 2)
+c0 = v3.dual_cfg_combine(v_u, v_t, v_b, s_text=7.0, s_map=0.0, cfg_rescale=0.0)
 assert torch.allclose(c0, v_u + 7.0 * (v_t - v_u), atol=1e-6)
-c2 = v3.dual_cfg_combine(v_u, v_t, v_b, s_text=7.0, s_map=2.5)
+c2 = v3.dual_cfg_combine(v_u, v_t, v_b, s_text=7.0, s_map=2.5, cfg_rescale=0.0)
 assert torch.allclose(c2 - c0, 2.5 * (v_b - v_t), atol=1e-6)
-print("  PASS Dual-CFG math exact")
+c_res = v3.dual_cfg_combine(v_u, v_t, v_b, s_text=7.0, s_map=2.5, cfg_rescale=1.0)
+assert torch.allclose(c_res.std(), v_b.std(), rtol=1e-4, atol=1e-5)
+c_half = v3.dual_cfg_combine(v_u, v_t, v_b, s_text=7.0, s_map=2.5, cfg_rescale=0.65)
+assert c_half.std() < c2.std(), "cfg_rescale=0.65 must damp CFG variance blowup!"
+print("  PASS Dual-CFG math exact (including cfg_rescale=0.65 variance damping)")
 
 D, H_M, W_M, T_TOT = 64, 44, 8, 26
 

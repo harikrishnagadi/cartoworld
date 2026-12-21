@@ -338,12 +338,17 @@ def dual_cfg_combine(
     s_map: float,
     cfg_rescale: float = 0.65,
 ) -> torch.Tensor:
-    """True Dual CFG (NO map cancellation!) with Lin et al. std-rescaling to prevent exposure crush."""
+    """True Dual CFG (NO map cancellation!) with Lin et al. std-rescaling on generated frames t>=1."""
     v_cfg = v_uncond + float(s_text) * (v_text - v_uncond) + float(s_map) * (v_both - v_text)
     if cfg_rescale <= 0.0:
         return v_cfg
-    std_ref = v_both.std(dim=(1, 2, 3, 4), keepdim=True)
-    std_cfg = v_cfg.std(dim=(1, 2, 3, 4), keepdim=True).clamp(min=1e-6)
+    # Compute std over generated frames t>=1 only (exclude pinned GT frame t=0 when T > 1)
+    if v_both.ndim == 5 and v_both.shape[2] > 1:
+        std_ref = v_both[:, :, 1:].std(dim=(1, 2, 3, 4), keepdim=True)
+        std_cfg = v_cfg[:, :, 1:].std(dim=(1, 2, 3, 4), keepdim=True).clamp(min=1e-6)
+    else:
+        std_ref = v_both.std(dim=(1, 2, 3, 4), keepdim=True)
+        std_cfg = v_cfg.std(dim=(1, 2, 3, 4), keepdim=True).clamp(min=1e-6)
     v_res = v_cfg * (std_ref / std_cfg)
     return float(cfg_rescale) * v_res + (1.0 - float(cfg_rescale)) * v_cfg
 

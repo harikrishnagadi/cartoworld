@@ -138,6 +138,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--v2-dir", default="/Volumes/SSD/world_model_project/brain_scratch/cartoswm_v2_clean/results")
     ap.add_argument("--opta-dir", default="/Volumes/SSD/world_model_project/cartoworld/gcp_backup/opt_a_ctrlnet")
+    ap.add_argument("--sweep-dir", default="")
     ap.add_argument("--clips", nargs="+", default=["summer_sun_06190_77f", "spring_sun_05230_77f"])
     ap.add_argument("--stride", type=int, default=2)
     ap.add_argument("--out", default="/Volumes/SSD/world_model_project/cartoworld/assets/cartoswm/v3_swm_cityrag_metrics.json")
@@ -214,13 +215,14 @@ def main():
 
     def eval_clip_method(gt, pred, sg_d, sp_d, dg_d, dp_d, f_lo, f_hi):
         psnr_u, psnr_s, ssim_u, ssim_s, lp_u, lp_s, sdino = [], [], [], [], [], [], []
-        ri = ru = bi = bu = vi = vu = si = su = 0
+        ri = ru = roi = rou = swi = swu = bi = bu = vi = vu = si = su = 0
         lg, lp_, crg, crp = [], [], [], []
         for fi in sorted(sg_d.keys()):
             if not (f_lo <= fi <= f_hi):
                 continue
             sg, sp = sg_d[fi], sp_d[fi]
-            stat = (sg < 11) & (sp < 11)
+            # Static mask strictly from GT (no gaming by hallucinating dynamic objects!)
+            stat = sg < 11
             H2, W2 = sg.shape
             g_rs = cv2.resize(gt[fi], (W2, H2), interpolation=cv2.INTER_AREA).astype(np.float32) / 255.0
             p_rs = cv2.resize(pred[fi], (W2, H2), interpolation=cv2.INTER_AREA).astype(np.float32) / 255.0
@@ -253,11 +255,13 @@ def main():
                 mf = sm_d.reshape(-1)
                 if mf.sum() > 5 and mf.shape[0] == fg.shape[0]:
                     sdino.append(float(np.sum(fg[mf] * fp[mf], axis=1).mean()))
-            # Semantic IoU
-            for cls_set, k in [((0, 1), "r"), ((2, 3, 4), "b"), ((8,), "v"), ((10,), "s")]:
+            # Semantic IoU (report Road-Only & Sidewalk separately in addition to combined Road+SW!)
+            for cls_set, k in [((0, 1), "r"), ((0,), "ro"), ((1,), "sw"), ((2, 3, 4), "b"), ((8,), "v"), ((10,), "s")]:
                 mg, mp = np.isin(sg, cls_set), np.isin(sp, cls_set)
                 inter, union = int((mg & mp).sum()), int((mg | mp).sum())
                 if k == "r": ri += inter; ru += union
+                elif k == "ro": roi += inter; rou += union
+                elif k == "sw": swi += inter; swu += union
                 elif k == "b": bi += inter; bu += union
                 elif k == "v": vi += inter; vu += union
                 else: si += inter; su += union
@@ -280,6 +284,8 @@ def main():
             "lpips_s": round(float(np.mean(lp_s)), 4),
             "static_dino": round(float(np.mean(sdino)), 4) if sdino else None,
             "road_iou": round(ri / max(ru, 1), 4),
+            "road_only_iou": round(roi / max(rou, 1), 4),
+            "sidewalk_iou": round(swi / max(swu, 1), 4),
             "bldg_iou": round(bi / max(bu, 1), 4),
             "veg_iou": round(vi / max(vu, 1), 4),
             "sky_iou": round(si / max(su, 1), 4),
@@ -292,7 +298,12 @@ def main():
             "crush_lt08_gt": round(float(np.mean(crg)), 3),
         }
 
-    methods = ("SWM_Base", "Dual_v2", "OPT_A_CtrlNet")
+    methods = ["SWM_Base", "Dual_v2", "OPT_A_CtrlNet"]
+    sweep_dir = Path(args.sweep_dir) if args.sweep_dir else None
+    if sweep_dir and sweep_dir.exists():
+        for tag, lbl in [("s1p5_r0p65", "OPT_A_s1p5_r065"), ("s1p0_r0p65", "OPT_A_s1p0_r065")]:
+            if all((sweep_dir / f"opt_a_{tag}_{c}.mp4").exists() for c in args.clips):
+                methods.append(lbl)
     inc_gt_all, inc_pred_all = [], {m: [] for m in methods}
     inc_gt_b, inc_pred_b = [], {m: [] for m in methods}
     per_clip = {}
@@ -303,6 +314,10 @@ def main():
             "Dual_v2": load_rgb(v2_dir / f"dual_v2_nolora_{cid}.mp4"),
             "OPT_A_CtrlNet": load_rgb(opta_dir / f"opt_a_ctrlnet_{cid}.mp4"),
         }
+        if "OPT_A_s1p5_r065" in methods:
+            vids["OPT_A_s1p5_r065"] = load_rgb(sweep_dir / f"opt_a_s1p5_r0p65_{cid}.mp4")
+        if "OPT_A_s1p0_r065" in methods:
+            vids["OPT_A_s1p0_r065"] = load_rgb(sweep_dir / f"opt_a_s1p0_r0p65_{cid}.mp4")
         sg = seg_video(gt, args.stride)
         dino_idxs = sorted(sg.keys())[::2]  # every 4th frame
         dg = dino_patches(gt, dino_idxs)

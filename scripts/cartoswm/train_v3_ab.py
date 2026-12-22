@@ -11,10 +11,11 @@ Head-to-Head A/B Grounding Benchmark on Frozen SWM (Cosmos-Predict2 2B):
 
 BOTH Option A and Option B share ALL 4 Grounding Fixes:
   1. 45% I_0 Dropout during training (pure Map/BEV -> Video, eliminating SWM's I_0 shortcut!).
-  2. 10% Map/BEV Dropout during training + TRUE Dual Classifier-Free Guidance (`s_text`, `s_map`)
-     at inference (fixing the v2 bug where map residuals cancelled inside CFG!).
+  2. TRUE Dual Classifier-Free Guidance (`s_text`, `s_map`, `--cfg-rescale`) at inference
+     (disables adapter via `clear_active()` for `v_uncond`/`v_text`; keeps `use_map=True` during
+     frozen-base training to avoid zero-gradient skip-backward steps!).
   3. Distributed injection across full 28-layer DiT depth (`[0, 7, 14, 21]`).
-  4. NO low-sigma shutoff (active across full noise schedule sigma in [0.02..1.0]).
+  4. NO low-sigma shutoff; flow-matching `--sigma-shift 5.0` aligned with inference scheduler!
   5. Full optimizer & LR scheduler checkpointing for exact Spot preemption resume.
 """
 from __future__ import annotations
@@ -454,6 +455,7 @@ def main():
     ap.add_argument("--s-text", type=float, default=7.0)
     ap.add_argument("--s-map", type=float, default=2.5)
     ap.add_argument("--cfg-rescale", type=float, default=0.65)
+    ap.add_argument("--sigma-shift", type=float, default=5.0, help="Flow-matching training shift matching inference scheduler")
     ap.add_argument("--bev-dim", type=int, default=384)
     ap.add_argument("--bev-heads", type=int, default=6)
     ap.add_argument("--sac-mode", type=str, default="block_wise")
@@ -866,15 +868,19 @@ def main():
                 gt_lat = d["gt_lat"].unsqueeze(0).cuda().float()
                 wm = d["warp_mask"].unsqueeze(0).cuda().float()
 
-                # Grounding Fix #1: 45% I_0 dropout; base DiT is frozen, so always keep use_map=True
-                # during training (avoids wasted ~10% skip-backward steps; inference Dual-CFG still
-                # disables the adapter cleanly via clear_active() for v_uncond / v_text).
+                # Grounding Fix #1: 45% I_0 dropout. Note: base DiT is frozen, so keeping
+                # use_map=True avoids zero-gradient skip-backward steps (inference Dual-CFG
+                # still disables the adapter cleanly via clear_active() for v_uncond / v_text).
                 drop_i0 = bool(rng.random() < args.p_drop_i0)
                 use_map = True
                 kw = build_net_kwargs(d, prompts_emb[c["tag"]], drop_i0=drop_i0)
 
-                # Full noise schedule (Fix #4: NO sigma < 0.35 shutoff! Logit-normal / uniform across [0.02..0.98])
-                u = float(rng.uniform(0.02, 0.98))
+                # Flow-matching shift alignment: match inference scheduler shift=5.0
+                # (s * u) / (1 + (s - 1) * u) instead of flat Uniform(0.02, 0.98)!
+                u0 = float(rng.uniform(0.02, 0.98))
+                s_shift = float(args.sigma_shift)
+                u = (s_shift * u0) / (1.0 + (s_shift - 1.0) * u0) if s_shift > 1.0 else u0
+                u = float(np.clip(u, 0.02, 0.98))
                 sig = torch.tensor([u], device="cuda", dtype=torch.float32)
                 eps = torch.randn_like(gt_lat)
                 x_t = (1.0 - sig.view(1, 1, 1, 1, 1)) * gt_lat + sig.view(1, 1, 1, 1, 1) * eps

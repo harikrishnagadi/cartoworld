@@ -156,9 +156,13 @@ def build_counterfactual_worlds(
 
 
 def main():
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--aerial-only", action="store_true", help="Drop OSM building polygons for aerial-only ablation")
+    args = ap.parse_args()
     t0 = time.perf_counter()
     data_root = Path("/content/cartoswm_v2_data")
-    proxy_dir = data_root / "proxy_25d_640x352"
+    proxy_dir = data_root / ("proxy_25d_aerial_only_640x352" if args.aerial_only else "proxy_25d_640x352")
     tile_dir = data_root / "clarity_tiles_z19"
     cf_dir = data_root / "counterfactual_v3"
     proxy_dir.mkdir(parents=True, exist_ok=True)
@@ -201,7 +205,7 @@ def main():
         n_c = 0.5 * (float(poses77[:, 1].min()) + float(poses77[:, 1].max()))
         half_s = max(float(poses77[:, 0].max() - poses77[:, 0].min()), float(poses77[:, 1].max() - poses77[:, 1].min())) * 0.5 + 115.0
 
-        nb = get_nearby(e_c, n_c, rad_cells=2)
+        nb = [] if args.aerial_only else get_nearby(e_c, n_c, rad_cells=2)
         bev_raw = fetch_clarity_mosaic_enu(e_c, n_c, half_s, enu_to_ll, ll_to_tile_f, tile_dir, z=19, bev_px=1280)
         bev_gnd, trees_3d, _, _ = decompose_bev_ground_and_trees(bev_raw, nb, e_c, n_c, half_s)
 

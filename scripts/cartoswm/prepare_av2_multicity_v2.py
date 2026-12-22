@@ -367,7 +367,7 @@ def process_av2_split(
             buildings, roads, proj, orig_e, orig_n = fetch_osm_for_city_bbox(
                 city, float(es.min()), float(es.max()), float(ns.min()), float(ns.max()), osm_dir / f"{cid}.json"
             )
-            bev_1280, e_c, n_c, S_m = fetch_clarity_bev_city(c2ws, proj, orig_e, orig_n, tile_dir, z=18, bev_px=1280)
+            bev_1280, e_c, n_c, S_m = fetch_clarity_bev_city(c2ws, proj, orig_e, orig_n, tile_dir, z=19, bev_px=1280)
         except Exception as e:
             print(f"  [SKIP OSM/BEV {cid}] {e}", flush=True)
             continue
@@ -388,7 +388,7 @@ def process_av2_split(
         Image.fromarray(bev_1280).save(bev_raw_dir / f"{cid}_bev_1280.png")
         np.savez_compressed(bev_raw_dir / f"{cid}_meta.npz", bev_rgb_784=bev_784.astype(np.uint8), ray_grid=ray_grid.astype(np.float32))
         (bev_raw_dir / f"{cid}_meta.json").write_text(json.dumps({
-            "e_c": e_c, "n_c": n_c, "S_m": S_m, "city": f"AV2_{city}", "source": "esri_clarity_z18"
+            "e_c": e_c, "n_c": n_c, "S_m": S_m, "city": f"AV2_{city}", "source": "esri_clarity_z19"
         }))
 
         inv0 = np.linalg.inv(c2ws[0])
